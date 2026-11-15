@@ -2,29 +2,29 @@
 
 import React, { useState, useEffect } from 'react';
 
+const BOOT_STEPS = [
+  { text: "INITIALIZING KERNEL [AKSHAY_OS v1.0]...", delay: 400 },
+  { text: "MOUNTING VIRTUAL FILE SYSTEMS...", delay: 800 },
+  { text: "ESTABLISHING SECURE CONNECTION TO GITHUB MAINFRAME...", delay: 1400 },
+  { text: "DOWNLOADING REPOSITORY METADATA (PUBLIC & PRIVATE)...", delay: 2000 },
+  { text: "DECRYPTING PRIVATE SECTOR MODULES...", delay: 2500 },
+  { text: "LOADING SHAPE-SHIFTER UI ENGINE...", delay: 2900 },
+  { text: "PREPARING BENTO DASHBOARD...", delay: 3300 },
+  { text: "SYSTEM READY. ACCESS GRANTED.", delay: 3800 },
+];
+
 export default function BootSequence({ onComplete }) {
   const [logs, setLogs] = useState([]);
   const [progress, setProgress] = useState(0);
-
-  const bootSteps = [
-    { text: "INITIALIZING KERNEL [AKSHAY_OS v1.0]...", delay: 400 },
-    { text: "MOUNTING VIRTUAL FILE SYSTEMS...", delay: 800 },
-    { text: "ESTABLISHING SECURE CONNECTION TO GITHUB MAINFRAME...", delay: 1400 },
-    { text: "DOWNLOADING REPOSITORY METADATA (PUBLIC & PRIVATE)...", delay: 2000 },
-    { text: "DECRYPTING PRIVATE SECTOR MODULES...", delay: 2500 },
-    { text: "LOADING SHAPE-SHIFTER UI ENGINE...", delay: 2900 },
-    { text: "PREPARING BENTO DASHBOARD...", delay: 3300 },
-    { text: "SYSTEM READY. ACCESS GRANTED.", delay: 3800 },
-  ];
 
   useEffect(() => {
     let timers = [];
     
     // Schedule texts
-    bootSteps.forEach((step, index) => {
+    BOOT_STEPS.forEach((step, index) => {
       const timer = setTimeout(() => {
         setLogs(prev => [...prev, step.text]);
-        setProgress(Math.round(((index + 1) / bootSteps.length) * 100));
+        setProgress(Math.round(((index + 1) / BOOT_STEPS.length) * 100));
       }, step.delay);
       timers.push(timer);
     });
@@ -32,12 +32,14 @@ export default function BootSequence({ onComplete }) {
     // End sequence
     const endTimer = setTimeout(() => {
       // Add a small delay after 100% to let the user read "ACCESS GRANTED"
-      setTimeout(onComplete, 600);
-    }, bootSteps[bootSteps.length - 1].delay);
+      setTimeout(() => {
+        onComplete?.();
+      }, 600);
+    }, BOOT_STEPS[BOOT_STEPS.length - 1].delay);
     timers.push(endTimer);
 
     return () => timers.forEach(t => clearTimeout(t));
-  }, []);
+  }, [onComplete]);
 
   return (
     <div className="fixed inset-0 z-[999999] bg-black text-[#00ff00] font-mono p-6 sm:p-12 flex flex-col justify-end overflow-hidden selection:bg-white selection:text-black">

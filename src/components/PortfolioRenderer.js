@@ -8,6 +8,7 @@ import MinimalUI from "./ui/MinimalUI";
 import BentoUI from "./ui/BentoUI";
 import BootSequence from "./BootSequence";
 import { ThemeProvider } from "./ThemeProvider";
+import { IconClose, IconTerminal } from "./ui/Icons";
 import {
   fetchProjects as fbFetchProjects,
   addProject as fbAddProject,
@@ -239,9 +240,12 @@ export default function PortfolioRenderer({ publicProjects, privateProjects }) {
   return (
     <ThemeProvider currentStyle={currentStyle}>
       {showBootBanner && (
-        <div className={`fixed bottom-6 left-1/2 -translate-x-1/2 z-[9999] bg-slate-900/95 dark:bg-neutral-900/95 backdrop-blur-xl border border-slate-700/50 dark:border-neutral-700/50 text-white text-center py-2.5 px-5 rounded-full text-xs font-medium flex items-center justify-center gap-3 shadow-2xl max-w-[90vw] ${bannerDismissing ? "animate-[slideUp_0.4s_ease-in_forwards]" : "animate-[slideDown_0.4s_ease-out]"}`}>
-          <span>🚀 Boot sequence is disabled. Type <code className="bg-white/20 px-1.5 py-0.5 rounded text-[11px] font-mono">enable boot</code> in Terminal to restore it.</span>
-          <button onClick={dismissBanner} className="text-white/70 hover:text-white font-bold text-sm ml-1 hover:scale-110 transition-transform cursor-pointer">✕</button>
+        <div className={`fixed bottom-6 left-1/2 -translate-x-1/2 z-[9999] bg-slate-900/95 dark:bg-neutral-900/95 backdrop-blur-xl border border-slate-700/50 dark:border-neutral-700/50 text-white text-center py-2 px-4 sm:px-5 rounded-full text-xs font-medium flex items-center justify-center gap-2.5 shadow-2xl max-w-[90vw] ${bannerDismissing ? "animate-[slideUp_0.4s_ease-in_forwards]" : "animate-[slideDown_0.4s_ease-out]"}`}>
+          <IconTerminal className="w-3.5 h-3.5 text-blue-400 shrink-0" />
+          <span>Boot sequence disabled. Type <code className="bg-white/20 px-1.5 py-0.5 rounded text-[11px] font-mono">enable boot</code> in Terminal to restore.</span>
+          <button onClick={dismissBanner} aria-label="Dismiss banner" className="text-white/70 hover:text-white p-1 hover:bg-white/10 rounded-full transition-colors cursor-pointer shrink-0 ml-1">
+            <IconClose className="w-3.5 h-3.5" />
+          </button>
         </div>
       )}
       {renderUI()}

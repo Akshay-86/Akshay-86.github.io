@@ -7,6 +7,16 @@ import ProjectDetailModal from "./ProjectDetailModal";
 import ProjectFilterBar from "./ProjectFilterBar";
 import GitHubHeatmap from "./GitHubHeatmap";
 import {
+  IconSun,
+  IconMoon,
+  IconDownload,
+  IconExternal,
+  IconLayers,
+  IconFileText,
+  IconActivity,
+  IconMail,
+} from "./Icons";
+import {
   PERSONAL_INFO,
   SKILLS_DATA,
   EXPERIENCE_DATA,
@@ -67,18 +77,17 @@ export default function GlassUI({ publicProjects, privateProjects, controls }) {
   };
 
   return (
-    <div className="min-h-screen relative font-sans text-slate-800 dark:text-slate-200 bg-slate-50 dark:bg-[#030712] transition-colors duration-1000 pb-32">
-      {/* Animated Gradient Background */}
-      <div className="fixed inset-0 z-0 opacity-60 dark:opacity-30 pointer-events-none transition-opacity duration-1000">
-        <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] rounded-full bg-purple-300 dark:bg-purple-900 mix-blend-multiply filter blur-[100px] animate-[pulse_8s_ease-in-out_infinite]" />
-        <div className="absolute top-[20%] right-[-10%] w-[60%] h-[60%] rounded-full bg-blue-300 dark:bg-blue-900 mix-blend-multiply filter blur-[120px] animate-[pulse_10s_ease-in-out_infinite]" />
-        <div className="absolute bottom-[-20%] left-[20%] w-[70%] h-[70%] rounded-full bg-pink-300 dark:bg-pink-900 mix-blend-multiply filter blur-[150px] animate-[pulse_12s_ease-in-out_infinite]" />
+    <div className="min-h-screen relative font-sans text-slate-800 dark:text-slate-200 bg-slate-50 dark:bg-[#030712] transition-colors duration-1000 pb-32 max-w-full w-full">
+      {/* Calm ambient background gradients */}
+      <div className="fixed inset-0 z-0 pointer-events-none opacity-40 dark:opacity-20 transition-opacity duration-1000">
+        <div className="absolute -top-[15%] left-[10%] w-[60%] h-[40%] rounded-full bg-blue-400/20 dark:bg-blue-600/10 blur-[120px]" />
+        <div className="absolute top-[40%] right-[5%] w-[50%] h-[40%] rounded-full bg-indigo-400/20 dark:bg-indigo-600/10 blur-[140px]" />
       </div>
 
       {/* Glass Nav */}
-      <nav className="sticky top-0 z-50 bg-white/30 dark:bg-black/30 backdrop-blur-2xl border-b border-white/20 dark:border-white/5">
+      <nav className="sticky top-0 z-50 bg-white/70 dark:bg-[#030712]/70 backdrop-blur-2xl border-b border-white/40 dark:border-white/5">
         <div className="max-w-7xl mx-auto px-6 flex items-center justify-between h-14">
-          <span className="text-sm font-black tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-purple-600 dark:from-blue-400 dark:to-purple-400">
+          <span className="text-sm font-black tracking-tight text-blue-600 dark:text-blue-400">
             {PERSONAL_INFO.name}.
           </span>
           <div className="hidden md:flex items-center gap-1">
@@ -86,7 +95,7 @@ export default function GlassUI({ publicProjects, privateProjects, controls }) {
               <button
                 key={id}
                 onClick={() => scrollTo(id)}
-                className="px-3 py-1 text-[11px] uppercase tracking-widest font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/30 dark:hover:bg-white/10 rounded-full transition-all cursor-pointer"
+                className="px-3 py-1 text-[11px] uppercase tracking-widest font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/40 dark:hover:bg-white/10 rounded-full transition-all cursor-pointer"
               >
                 {id}
               </button>
@@ -95,15 +104,17 @@ export default function GlassUI({ publicProjects, privateProjects, controls }) {
           <div className="flex items-center gap-2">
             <button
               onClick={() => setThemeMode?.(themeMode === "dark" ? "light" : "dark")}
-              className="w-8 h-8 flex items-center justify-center rounded-full text-xs bg-white/40 dark:bg-white/10 border border-white/40 dark:border-white/10 backdrop-blur-md hover:bg-white/60 dark:hover:bg-white/20 transition-all cursor-pointer"
+              className="w-8 h-8 flex items-center justify-center rounded-full text-xs text-slate-600 dark:text-slate-300 bg-white/60 dark:bg-white/10 border border-white/60 dark:border-white/10 backdrop-blur-md hover:bg-white/80 dark:hover:bg-white/20 transition-all cursor-pointer"
               title="Toggle theme"
+              aria-label="Toggle theme"
             >
-              {themeMode === "dark" ? "☀️" : "🌙"}
+              {themeMode === "dark" ? <IconSun className="w-3.5 h-3.5" /> : <IconMoon className="w-3.5 h-3.5" />}
             </button>
             <select
               value={currentStyle}
               onChange={(e) => setCurrentStyle?.(e.target.value)}
-              className="bg-white/40 dark:bg-white/10 border border-white/40 dark:border-white/10 backdrop-blur-md text-[11px] font-medium text-slate-600 dark:text-slate-300 outline-none cursor-pointer rounded-full px-3 py-1.5 hover:bg-white/60 dark:hover:bg-white/20 transition-all"
+              aria-label="Select theme style"
+              className="bg-white/60 dark:bg-white/10 border border-white/60 dark:border-white/10 backdrop-blur-md text-[11px] font-medium text-slate-700 dark:text-slate-300 outline-none cursor-pointer rounded-full px-3 py-1.5 hover:bg-white/80 dark:hover:bg-white/20 transition-all"
             >
               <option value="minimal">Minimal</option>
               <option value="bento">Bento</option>
@@ -114,7 +125,8 @@ export default function GlassUI({ publicProjects, privateProjects, controls }) {
             {/* Hamburger */}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="md:hidden w-8 h-8 flex flex-col items-center justify-center gap-1 rounded-full bg-white/40 dark:bg-white/10 border border-white/40 dark:border-white/10 backdrop-blur-md hover:bg-white/60 dark:hover:bg-white/20 transition-all cursor-pointer"
+              aria-label="Toggle mobile menu"
+              className="md:hidden w-8 h-8 flex flex-col items-center justify-center gap-1 rounded-full bg-white/60 dark:bg-white/10 border border-white/60 dark:border-white/10 backdrop-blur-md hover:bg-white/80 dark:hover:bg-white/20 transition-all cursor-pointer"
             >
               <span
                 className={`block w-3.5 h-0.5 bg-slate-600 dark:bg-slate-300 transition-all ${
@@ -135,12 +147,12 @@ export default function GlassUI({ publicProjects, privateProjects, controls }) {
             mobileMenuOpen ? "max-h-96 opacity-100" : "max-h-0 opacity-0"
           }`}
         >
-          <div className="bg-white/50 dark:bg-black/50 backdrop-blur-2xl border-t border-white/20 dark:border-white/5 px-6 py-3 flex flex-col gap-1">
+          <div className="bg-white/90 dark:bg-[#030712]/95 backdrop-blur-2xl border-t border-white/20 dark:border-white/5 px-6 py-3 flex flex-col gap-1">
             {NAV.map((id) => (
               <button
                 key={id}
                 onClick={() => scrollTo(id)}
-                className="text-left py-2.5 text-sm font-medium uppercase tracking-widest text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
+                className="text-left py-2 text-sm font-medium uppercase tracking-widest text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
               >
                 {id}
               </button>
@@ -151,33 +163,35 @@ export default function GlassUI({ publicProjects, privateProjects, controls }) {
 
       <div className="relative z-10 max-w-7xl mx-auto px-6 py-12 flex flex-col gap-24">
         {/* 1. Hero */}
-        <section id="hero" className="min-h-[70vh] flex flex-col justify-center items-center text-center">
-          <ScrollReveal animation="blur-in" duration={1200}>
-            <div className="w-28 h-28 rounded-3xl bg-gradient-to-tr from-blue-500 to-purple-500 mx-auto mb-8 shadow-2xl flex items-center justify-center text-white text-5xl font-black">
+        <section id="hero" className="min-h-[70vh] flex flex-col justify-center items-center text-center min-w-0">
+          <ScrollReveal animation="blur-in" duration={1200} className="min-w-0 w-full">
+            <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-gradient-to-tr from-blue-600 to-indigo-600 mx-auto mb-8 shadow-xl flex items-center justify-center text-white text-3xl sm:text-4xl font-black">
               A
             </div>
-            <h1 className="text-6xl md:text-8xl font-black bg-clip-text text-transparent bg-gradient-to-r from-slate-900 to-slate-500 dark:from-white dark:to-slate-400 tracking-tight mb-6">
+            <h1 className="text-5xl sm:text-6xl md:text-8xl font-black text-slate-900 dark:text-white tracking-tight mb-6 break-words">
               {PERSONAL_INFO.name}.
             </h1>
-            <p className="text-2xl md:text-3xl text-slate-600 dark:text-slate-300 font-light max-w-2xl mx-auto mb-8">
+            <p className="text-xl sm:text-2xl md:text-3xl text-slate-600 dark:text-slate-300 font-light max-w-2xl mx-auto mb-6 break-words">
               Native Android Developer & Aspiring Systems Engineer
             </p>
-            <p className="text-lg text-slate-500 dark:text-slate-400 font-normal max-w-xl mx-auto mb-12">
+            <p className="text-base sm:text-lg text-slate-500 dark:text-slate-400 font-normal max-w-xl mx-auto mb-10">
               {PERSONAL_INFO.tagline}
             </p>
-            <div className="flex flex-wrap gap-4 justify-center">
+            <div className="flex flex-wrap gap-4 justify-center items-center">
               <button
                 onClick={() => scrollTo("projects")}
-                className="px-8 py-4 rounded-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-bold shadow-lg shadow-purple-500/25 transition-all hover:scale-105 cursor-pointer"
+                className="px-8 py-3.5 rounded-full bg-slate-900 dark:bg-white text-white dark:text-black font-bold shadow-md hover:scale-105 transition-all cursor-pointer inline-flex items-center gap-2 text-sm"
               >
-                Explore Projects
+                <IconLayers className="w-4 h-4" />
+                <span>Explore Projects</span>
               </button>
               <a
                 href={PERSONAL_INFO.contact.resumeUrl}
                 download={PERSONAL_INFO.contact.resumeFilename}
-                className="px-8 py-4 rounded-full bg-white/40 dark:bg-white/10 hover:bg-white/60 dark:hover:bg-white/20 border border-white/50 dark:border-white/10 backdrop-blur-md text-slate-800 dark:text-white font-bold transition-all hover:scale-105 inline-flex items-center gap-2 cursor-pointer"
+                className="px-8 py-3.5 rounded-full bg-white/60 dark:bg-white/10 hover:bg-white/80 dark:hover:bg-white/20 border border-white/60 dark:border-white/10 backdrop-blur-md text-slate-800 dark:text-white font-bold transition-all hover:scale-105 inline-flex items-center gap-2 cursor-pointer text-sm"
               >
-                Download Resume 📄
+                <IconFileText className="w-4 h-4 text-slate-500 dark:text-slate-400" />
+                <span>Resume</span>
               </a>
             </div>
           </ScrollReveal>
@@ -187,10 +201,11 @@ export default function GlassUI({ publicProjects, privateProjects, controls }) {
         <section id="about">
           <ScrollReveal animation="fade-up">
             <h2 className="text-sm font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400 mb-8 flex items-center gap-4">
-              <span className="w-8 h-px bg-slate-400 dark:bg-slate-600" /> 01. About Me
+              <span className="w-8 h-px bg-slate-400 dark:bg-slate-600" />
+              <span>About Me</span>
             </h2>
-            <div className="bg-white/40 dark:bg-black/30 border border-white/60 dark:border-white/10 p-8 md:p-12 rounded-[2.5rem] backdrop-blur-xl shadow-xl">
-              <div className="space-y-6 text-lg md:text-xl text-slate-600 dark:text-slate-300 font-light leading-relaxed">
+            <div className="bg-white/50 dark:bg-black/30 border border-white/80 dark:border-white/10 p-8 md:p-12 rounded-[2.5rem] backdrop-blur-xl shadow-lg">
+              <div className="space-y-6 text-base md:text-lg text-slate-600 dark:text-slate-300 font-normal leading-relaxed">
                 {PERSONAL_INFO.aboutParagraphs.map((p, pIdx) => (
                   <p key={pIdx}>{p}</p>
                 ))}
@@ -202,23 +217,26 @@ export default function GlassUI({ publicProjects, privateProjects, controls }) {
         {/* 3. Skills */}
         <section id="skills">
           <ScrollReveal animation="fade-up">
-            <h2 className="text-sm font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400 mb-12 flex items-center gap-4">
-              <span className="w-8 h-px bg-slate-400 dark:bg-slate-600" /> 02. Technical Arsenal
+            <h2 className="text-sm font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400 mb-8 flex items-center gap-4">
+              <span className="w-8 h-px bg-slate-400 dark:bg-slate-600" />
+              <span>Technical Arsenal</span>
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
               {SKILLS_DATA.map((skillset, i) => (
                 <div
                   key={i}
-                  className="bg-white/50 dark:bg-black/40 border border-white/40 dark:border-white/5 p-8 rounded-3xl backdrop-blur-md"
+                  className="bg-white/50 dark:bg-black/40 border border-white/60 dark:border-white/5 p-8 rounded-3xl backdrop-blur-md"
                 >
-                  <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-6 flex items-center gap-2">
-                    <span>{skillset.icon}</span>
-                    <span>{skillset.category}</span>
-                  </h3>
+                  <div className="flex items-center gap-2 mb-6">
+                    <IconActivity className="w-4 h-4 text-blue-500" />
+                    <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                      {skillset.category}
+                    </h3>
+                  </div>
                   <ul className="flex flex-col gap-3">
                     {skillset.tools.map((tool) => (
-                      <li key={tool} className="text-slate-700 dark:text-slate-300 font-medium text-sm flex items-center gap-2">
-                        <span className="w-1.5 h-1.5 rounded-full bg-gradient-to-tr from-blue-400 to-purple-400 shrink-0" />
+                      <li key={tool} className="text-slate-700 dark:text-slate-300 font-medium text-xs sm:text-sm flex items-center gap-2">
+                        <span className="w-1.5 h-1.5 rounded-full bg-blue-500 shrink-0" />
                         <span>{tool}</span>
                       </li>
                     ))}
@@ -233,7 +251,8 @@ export default function GlassUI({ publicProjects, privateProjects, controls }) {
         <section id="activity">
           <ScrollReveal animation="fade-up">
             <h2 className="text-sm font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400 mb-6 flex items-center gap-4">
-              <span className="w-8 h-px bg-slate-400 dark:bg-slate-600" /> 03. Live Activity & Commits
+              <span className="w-8 h-px bg-slate-400 dark:bg-slate-600" />
+              <span>Live Activity & Commits</span>
             </h2>
             <GitHubHeatmap username={PERSONAL_INFO.contact.githubUsername} />
           </ScrollReveal>
@@ -244,7 +263,8 @@ export default function GlassUI({ publicProjects, privateProjects, controls }) {
           <ScrollReveal animation="fade-up">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
               <h2 className="text-sm font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400 flex items-center gap-4">
-                <span className="w-8 h-px bg-slate-400 dark:bg-slate-600" /> 04. Case Studies & Repositories
+                <span className="w-8 h-px bg-slate-400 dark:bg-slate-600" />
+                <span>Case Studies & Repositories</span>
               </h2>
             </div>
 
@@ -261,125 +281,131 @@ export default function GlassUI({ publicProjects, privateProjects, controls }) {
           <div className="flex flex-col gap-8">
             {visibleProjects.map((project, idx) => (
               <ScrollReveal key={project.id || project.name} animation="fade-up" delay={50 * idx} duration={800} className="w-full">
-                <div className="flex flex-col gap-8 md:flex-row md:gap-12 bg-white/40 dark:bg-black/30 border border-white/60 dark:border-white/10 p-8 md:p-12 rounded-[2.5rem] backdrop-blur-2xl relative overflow-hidden group hover:border-white/80 dark:hover:border-white/20 transition-colors duration-500 shadow-xl">
-                  <div className="w-full md:w-1/3 shrink-0">
-                    <span className="text-[10px] text-purple-600 dark:text-purple-400 font-mono tracking-widest uppercase mb-4 block border-b border-slate-200 dark:border-white/10 pb-2">
-                      Archive {idx + 1}
+                <div className="flex flex-col gap-8 md:flex-row md:gap-12 bg-white/50 dark:bg-black/30 border border-slate-200/80 dark:border-white/10 p-6 sm:p-8 md:p-12 rounded-[2.5rem] backdrop-blur-2xl relative overflow-hidden group hover:border-slate-300 dark:hover:border-white/20 transition-colors duration-500 shadow-lg max-w-full min-w-0">
+                  <div className="w-full md:w-1/3 shrink-0 min-w-0">
+                    <span className="text-[10px] text-blue-600 dark:text-blue-400 font-mono tracking-widest uppercase mb-4 block border-b border-slate-200 dark:border-white/10 pb-2">
+                      #{String(idx + 1).padStart(2, "0")}
                     </span>
-                    <h3 className="text-3xl font-bold text-slate-900 dark:text-white tracking-tight mb-4 group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors leading-tight">
+                    <h3 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white tracking-tight mb-4 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors leading-tight break-words">
                       {project.customTitle || project.name}
                     </h3>
-                    <p className="text-slate-600 dark:text-slate-400 font-light leading-relaxed mb-6 text-sm sm:text-base">
+                    <p className="text-slate-600 dark:text-slate-400 font-normal leading-relaxed mb-6 text-sm sm:text-base break-words">
                       {project.summary || project.description || "Foundational exploration module."}
                     </p>
 
                     <div className="flex items-center gap-2 flex-wrap mb-6">
                       {project.language && (
-                        <span className="px-3 py-1 bg-white/50 dark:bg-white/5 rounded-full text-xs text-slate-800 dark:text-white uppercase tracking-wider font-mono border border-white/50 dark:border-white/10">
+                        <span className="px-3 py-1 bg-white/60 dark:bg-white/5 rounded-full text-xs text-slate-800 dark:text-white uppercase tracking-wider font-mono border border-white/60 dark:border-white/10 shrink-0">
                           {project.language}
                         </span>
                       )}
                       {project.version && (
-                        <span className="px-3 py-1 bg-emerald-500/20 rounded-full text-xs text-emerald-700 dark:text-emerald-300 uppercase tracking-wider font-bold border border-emerald-500/30 font-mono">
+                        <span className="px-3 py-1 bg-emerald-500/10 rounded-full text-xs text-emerald-700 dark:text-emerald-400 uppercase tracking-wider font-bold border border-emerald-500/20 font-mono max-w-[200px] truncate shrink-0">
                           {project.version}
                         </span>
                       )}
                       {project.badge && (
-                        <span className="px-3 py-1 bg-blue-500/20 rounded-full text-xs text-blue-700 dark:text-blue-300 uppercase tracking-wider font-bold border border-blue-500/30">
+                        <span className="px-3 py-1 bg-blue-500/10 rounded-full text-xs text-blue-700 dark:text-blue-400 uppercase tracking-wider font-bold border border-blue-500/20 max-w-[180px] truncate shrink-0">
                           {project.badge}
                         </span>
                       )}
                     </div>
 
-                    {/* Direct Release / APK Download Button (Zero empty placeholders if absent!) */}
-                    {project.latestRelease?.primaryAsset && (
-                      <div className="mb-4">
+                    {/* Unified Action Hierarchy */}
+                    <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-200/60 dark:border-white/10">
+                      {project.latestRelease?.primaryAsset && (
                         <a
                           href={project.latestRelease.primaryAsset.downloadUrl}
                           download
                           target="_blank"
                           rel="noreferrer"
-                          className="inline-flex items-center justify-center gap-2 w-full py-3 px-4 bg-gradient-to-r from-blue-600/90 to-purple-600/90 hover:from-blue-600 hover:to-purple-600 text-white font-bold rounded-2xl shadow-lg backdrop-blur-md transition-all hover:scale-[1.02] text-xs cursor-pointer border border-white/20"
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-sm transition-all text-xs cursor-pointer shrink-0"
                         >
-                          <span>{project.latestRelease.hasApk ? "📱 Download APK" : "📦 Download Asset"}</span>
-                          <span className="text-xs font-mono opacity-90 font-normal">
-                            ({project.latestRelease.primaryAsset.arch} • {project.latestRelease.primaryAsset.sizeFormatted})
+                          <IconDownload className="w-3.5 h-3.5" />
+                          <span>Download {project.latestRelease.hasApk ? "APK" : "Release"}</span>
+                          <span className="text-[11px] font-mono opacity-80 font-normal">
+                            ({project.latestRelease.primaryAsset.sizeFormatted})
                           </span>
                         </a>
-                      </div>
-                    )}
+                      )}
 
-                    <div className="flex flex-col gap-2">
                       <button
                         type="button"
                         onClick={() => setSelectedProject(project)}
-                        className="inline-flex items-center justify-center w-full py-2.5 bg-slate-900 text-white dark:bg-white dark:text-black font-bold text-xs rounded-xl hover:opacity-90 transition-opacity cursor-pointer uppercase tracking-wider"
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-slate-900 text-white dark:bg-white dark:text-black font-bold rounded-xl hover:opacity-90 transition-opacity cursor-pointer text-xs shrink-0"
                       >
-                        Inspect Deep Dive 🔍
+                        <IconLayers className="w-3.5 h-3.5" />
+                        <span>Inspect</span>
                       </button>
+
                       {project.html_url && (
                         <a
                           href={project.html_url}
                           target="_blank"
                           rel="noreferrer"
-                          className="inline-flex items-center justify-center gap-1.5 text-xs font-bold tracking-widest uppercase text-purple-600 dark:text-purple-400 hover:text-purple-800 dark:hover:text-white transition-colors group py-1"
+                          className="inline-flex items-center gap-1 px-3 py-2 text-xs font-semibold text-slate-500 dark:text-neutral-400 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer shrink-0"
+                          title="View source code on GitHub"
                         >
-                          <span>View on GitHub</span>
-                          <span className="group-hover:translate-x-1 transition-transform">→</span>
+                          <span>Code</span>
+                          <IconExternal className="w-3 h-3 text-slate-400" />
                         </a>
                       )}
                     </div>
                   </div>
 
-                  <div className="w-full md:w-2/3 border-t md:border-t-0 md:border-l border-slate-200 dark:border-white/10 pt-8 md:pt-0 md:pl-12">
-                    <div className="bg-white/50 dark:bg-black/40 backdrop-blur-3xl rounded-[2rem] p-6 sm:p-8 border border-white/50 dark:border-white/5 shadow-inner w-full">
+                  <div className="w-full md:w-2/3 border-t md:border-t-0 md:border-l border-slate-200 dark:border-white/10 pt-8 md:pt-0 md:pl-8 lg:pl-12 min-w-0">
+                    <div className="bg-white/60 dark:bg-black/40 backdrop-blur-3xl rounded-[2rem] p-4 sm:p-6 md:p-8 border border-white/60 dark:border-white/5 shadow-inner w-full min-w-0">
                       <div className="flex justify-between items-center mb-6 pb-3 border-b border-slate-200 dark:border-white/10">
-                        <span className="text-xs font-bold tracking-widest text-slate-800 dark:text-slate-300 uppercase">
-                          Major Implementations
+                        <span className="text-xs font-bold tracking-widest text-slate-800 dark:text-slate-300 uppercase flex items-center gap-2">
+                          <IconActivity className="w-4 h-4 text-blue-500" />
+                          <span>Major Implementations</span>
                         </span>
                       </div>
 
                       {project.recentCommits && project.recentCommits.length > 0 ? (
-                        <div className="flex flex-col gap-4 max-h-[300px] overflow-y-auto custom-scrollbar pr-3">
+                        <div className="flex flex-col gap-4 max-h-[300px] overflow-y-auto custom-scrollbar pr-3 min-w-0">
                           {project.recentCommits.slice(0, 4).map((commit) => (
                             <div
                               key={commit.sha}
-                              className="flex flex-col md:flex-row justify-between items-start gap-2 border-b border-slate-200/50 dark:border-white/5 pb-4 last:border-0 last:pb-0"
+                              className="flex flex-col sm:flex-row justify-between items-start gap-1 sm:gap-2 border-b border-slate-200/50 dark:border-white/5 pb-3 sm:pb-4 last:border-0 last:pb-0 min-w-0"
                             >
                               <div className="flex-1 min-w-0 pr-2">
-                                <span className="text-[10px] font-mono text-blue-600 dark:text-blue-400 block mb-1">
-                                  {commit.sha.substring(0, 7)}
+                                <span className="text-[10px] font-mono text-blue-600 dark:text-blue-400 block mb-1 font-semibold">
+                                  {commit.sha?.substring(0, 7)}
                                 </span>
-                                <span className="text-sm font-medium text-slate-800 dark:text-slate-200 leading-relaxed block truncate">
+                                <p className="text-xs sm:text-sm text-slate-800 dark:text-slate-200 font-medium leading-relaxed break-words">
                                   {commit.commit?.message?.split("\n")[0]}
-                                </span>
+                                </p>
                               </div>
-                              <span className="text-[10px] font-mono text-slate-400 dark:text-slate-500 whitespace-nowrap mt-1 shrink-0 bg-white/50 dark:bg-white/5 px-2 py-1 rounded-md">
-                                {new Date(commit.commit?.author?.date).toLocaleDateString()}
+                              <span className="text-[10px] font-mono text-slate-400 dark:text-slate-500 shrink-0 self-end sm:self-auto">
+                                {commit.commit?.author?.date ? new Date(commit.commit.author.date).toLocaleDateString() : ""}
                               </span>
                             </div>
                           ))}
                         </div>
                       ) : (
-                        <span className="text-slate-500 dark:text-slate-400 text-xs italic">
-                          Commit logs indexed in deep dive inspection.
-                        </span>
+                        <div className="text-slate-400 dark:text-slate-500 text-xs italic text-center py-8">
+                          Telemetry indexed in deep dive inspection.
+                        </div>
                       )}
                     </div>
 
-                    {/* Previews (Zero empty placeholders - only renders if previews exist!) */}
+                    {/* Previews */}
                     {project.previews && project.previews.length > 0 && (
-                      <div className="mt-6 pt-6 border-t border-slate-200 dark:border-white/10">
-                        <h5 className="text-xs font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400 mb-4 flex items-center gap-2">
-                          <span>📱</span> UI Previews & Screenshots ({project.previews.length})
-                        </h5>
-                        <div className="flex gap-4 overflow-x-auto pb-3 custom-scrollbar">
+                      <div className="mt-8 pt-6 border-t border-slate-200 dark:border-white/10 max-w-full overflow-hidden">
+                        <div className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-4 flex items-center justify-between">
+                          <span className="flex items-center gap-2">
+                            <IconLayers className="w-4 h-4 text-slate-400" />
+                            <span>UI Previews & Screenshots ({project.previews.length})</span>
+                          </span>
+                        </div>
+                        <div className="flex gap-4 overflow-x-auto pb-3 custom-scrollbar max-w-full [WebkitOverflowScrolling:touch] touch-pan-x overscroll-x-contain">
                           {project.previews.map((prev, pIdx) => (
                             <button
                               key={pIdx}
                               type="button"
                               onClick={() => setSelectedScreenshot(prev)}
-                              className="group relative shrink-0 w-24 sm:w-28 aspect-[9/16] rounded-xl overflow-hidden border border-white/40 dark:border-white/10 shadow-sm hover:shadow-md hover:scale-105 transition-all text-left bg-slate-100 dark:bg-neutral-900 cursor-pointer"
+                              className="group relative shrink-0 w-24 sm:w-28 aspect-[9/16] rounded-2xl overflow-hidden border border-slate-200 dark:border-white/10 shadow-sm hover:scale-105 transition-all text-left bg-slate-100 dark:bg-neutral-900 cursor-pointer"
                             >
                               {/* eslint-disable-next-line @next/next/no-img-element */}
                               <img
@@ -406,7 +432,7 @@ export default function GlassUI({ publicProjects, privateProjects, controls }) {
             <div className="text-center mt-12">
               <button
                 onClick={() => setShowAll(!showAll)}
-                className="px-8 py-3 rounded-full bg-white/40 dark:bg-white/10 hover:bg-white/60 dark:hover:bg-white/20 border border-white/50 dark:border-white/10 text-slate-900 dark:text-white font-bold transition-all hover:scale-105 cursor-pointer text-sm"
+                className="px-8 py-3 rounded-full bg-white/60 dark:bg-white/10 hover:bg-white/80 dark:hover:bg-white/20 border border-white/60 dark:border-white/10 text-slate-900 dark:text-white font-bold transition-all hover:scale-105 cursor-pointer text-sm"
               >
                 {showAll ? "Show Less ↑" : `Show More (${filteredProjects.length - 6} more) ↓`}
               </button>
@@ -417,17 +443,18 @@ export default function GlassUI({ publicProjects, privateProjects, controls }) {
         {/* 5. Experience */}
         <section id="experience">
           <ScrollReveal animation="fade-up">
-            <h2 className="text-sm font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400 mb-12 flex items-center gap-4">
-              <span className="w-8 h-px bg-slate-400 dark:bg-slate-600" /> 05. Experience & Learning
+            <h2 className="text-sm font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400 mb-8 flex items-center gap-4">
+              <span className="w-8 h-px bg-slate-400 dark:bg-slate-600" />
+              <span>Experience & Learning</span>
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {EXPERIENCE_DATA.map((job, idx) => (
                 <div
                   key={idx}
-                  className="bg-white/40 dark:bg-black/30 border border-white/60 dark:border-white/10 p-8 rounded-3xl backdrop-blur-xl flex flex-col justify-between"
+                  className="bg-white/50 dark:bg-black/30 border border-white/60 dark:border-white/10 p-8 rounded-3xl backdrop-blur-xl flex flex-col justify-between"
                 >
                   <div>
-                    <span className="text-xs font-mono text-purple-600 dark:text-purple-400 uppercase tracking-wider block mb-2">
+                    <span className="text-xs font-mono text-blue-600 dark:text-blue-400 uppercase tracking-wider block mb-2">
                       {job.period}
                     </span>
                     <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-1">{job.role}</h3>
@@ -447,19 +474,22 @@ export default function GlassUI({ publicProjects, privateProjects, controls }) {
         {/* 6. Achievements */}
         <section id="achievements">
           <ScrollReveal animation="fade-up">
-            <h2 className="text-sm font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400 mb-12 flex items-center gap-4">
-              <span className="w-8 h-px bg-slate-400 dark:bg-slate-600" /> 06. Achievements
+            <h2 className="text-sm font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400 mb-8 flex items-center gap-4">
+              <span className="w-8 h-px bg-slate-400 dark:bg-slate-600" />
+              <span>Achievements & Milestones</span>
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {ACHIEVEMENTS_DATA.map((item, idx) => (
                 <div
                   key={idx}
-                  className="bg-white/40 dark:bg-black/30 border border-white/60 dark:border-white/10 p-8 rounded-3xl backdrop-blur-xl"
+                  className="bg-white/50 dark:bg-black/30 border border-white/60 dark:border-white/10 p-8 rounded-3xl backdrop-blur-xl"
                 >
-                  <span className="text-3xl mb-3 block">{item.icon}</span>
-                  <span className="text-[10px] font-mono uppercase text-blue-600 dark:text-blue-400 block mb-1">
-                    {item.tag}
-                  </span>
+                  <div className="flex items-center gap-2 mb-3">
+                    <IconActivity className="w-5 h-5 text-blue-500" />
+                    <span className="text-[10px] font-mono uppercase text-blue-600 dark:text-blue-400">
+                      {item.tag}
+                    </span>
+                  </div>
                   <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2">{item.title}</h3>
                   <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">{item.desc}</p>
                 </div>
@@ -471,7 +501,7 @@ export default function GlassUI({ publicProjects, privateProjects, controls }) {
         {/* 7. Contact */}
         <section id="contact" className="text-center py-12">
           <ScrollReveal animation="fade-up">
-            <h2 className="text-5xl font-black bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-purple-600 dark:from-blue-400 dark:to-purple-400 tracking-tight mb-6">
+            <h2 className="text-5xl font-black text-slate-900 dark:text-white tracking-tight mb-6">
               Let's Build.
             </h2>
             <p className="text-lg text-slate-600 dark:text-slate-300 max-w-xl mx-auto mb-10">
@@ -480,16 +510,18 @@ export default function GlassUI({ publicProjects, privateProjects, controls }) {
             <div className="flex flex-col sm:flex-row justify-center gap-4 items-center">
               <a
                 href={`mailto:${PERSONAL_INFO.contact.email}`}
-                className="px-8 py-4 rounded-full bg-gradient-to-r from-blue-600 to-purple-600 text-white font-bold shadow-lg hover:scale-105 transition-transform cursor-pointer"
+                className="px-8 py-4 rounded-full bg-slate-900 dark:bg-white text-white dark:text-black font-bold shadow-md hover:scale-105 transition-transform cursor-pointer inline-flex items-center gap-2"
               >
-                Say Hello ({PERSONAL_INFO.contact.email})
+                <IconMail className="w-4 h-4" />
+                <span>Say Hello ({PERSONAL_INFO.contact.email})</span>
               </a>
               <a
                 href={PERSONAL_INFO.contact.resumeUrl}
                 download={PERSONAL_INFO.contact.resumeFilename}
-                className="px-8 py-4 rounded-full bg-white/40 dark:bg-white/10 border border-white/50 dark:border-white/10 text-slate-900 dark:text-white font-bold backdrop-blur-md hover:scale-105 transition-transform inline-flex items-center gap-2 cursor-pointer"
+                className="px-8 py-4 rounded-full bg-white/60 dark:bg-white/10 border border-white/60 dark:border-white/10 text-slate-900 dark:text-white font-bold backdrop-blur-md hover:scale-105 transition-transform inline-flex items-center gap-2 cursor-pointer"
               >
-                Download Resume 📄
+                <IconFileText className="w-4 h-4 text-slate-500 dark:text-slate-400" />
+                <span>Download Resume</span>
               </a>
             </div>
           </ScrollReveal>

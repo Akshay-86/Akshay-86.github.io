@@ -1,0 +1,104 @@
+%PDF-1.4
+1 0 obj
+<<
+  /Type /Catalog
+  /Pages 2 0 R
+>>
+endobj
+2 0 obj
+<<
+  /Type /Pages
+  /Kids [3 0 R]
+  /Count 1
+>>
+endobj
+3 0 obj
+<<
+  /Type /Page
+  /Parent 2 0 R
+  /MediaBox [0 0 612 792]
+  /Contents 4 0 R
+  /Resources <<
+    /Font <<
+      /F1 5 0 R
+      /F2 6 0 R
+    >>
+  >>
+>>
+endobj
+4 0 obj
+<<
+  /Length 720
+>>
+stream
+BT
+/F1 24 Tf
+50 740 Td
+(AKSHAY) Tj
+/F2 12 Tf
+0 -24 Td
+(Native Android Developer | Aspiring Systems Engineer) Tj
+0 -18 Td
+(Email: nalliakshaykumar@gmail.com | GitHub: github.com/Akshay-86) Tj
+0 -18 Td
+(LinkedIn: linkedin.com/in/nalliakshaykumar) Tj
+0 -30 Td
+/F1 14 Tf
+(EDUCATION) Tj
+/F2 10 Tf
+0 -18 Td
+(B.Tech in Computer Science & Engineering - SRKR Engineering College (2026 - Present)) Tj
+0 -15 Td
+(Diploma in Computer Engineering - Andhra Polytechnic, Kakinada (2023 - 2026)) Tj
+0 -26 Td
+/F1 14 Tf
+(TECHNICAL SKILLS) Tj
+/F2 10 Tf
+0 -18 Td
+(Languages & Mobile: Kotlin, Java, Android SDK, Jetpack Compose, ExoPlayer, C, Python) Tj
+0 -15 Td
+(Databases & Tools: MariaDB, MySQL, Firebase Firestore, Git, Linux / Systems Concepts) Tj
+0 -26 Td
+/F1 14 Tf
+(FEATURED PROJECTS) Tj
+/F2 10 Tf
+0 -18 Td
+(Mueso: High-performance Native Android Music Player (Kotlin, Jetpack Compose, ExoPlayer)) Tj
+0 -15 Td
+(VoxIgnota: Real-time American Sign Language to Text translator using CameraX & TensorFlow Lite) Tj
+0 -15 Td
+(LazyVault: Zero-trust on-demand mobile edge storage node using WebRTC P2P & Firebase) Tj
+ET
+endstream
+endobj
+5 0 obj
+<<
+  /Type /Font
+  /Subtype /Type1
+  /BaseFont /Helvetica-Bold
+>>
+endobj
+6 0 obj
+<<
+  /Type /Font
+  /Subtype /Type1
+  /BaseFont /Helvetica
+>>
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000266 00000 n 
+0000001037 00000 n 
+0000001118 00000 n 
+trailer
+<<
+  /Size 7
+  /Root 1 0 R
+>>
+startxref
+1194
+%%EOF

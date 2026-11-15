@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { IconActivity, IconExternal } from "./Icons";
 
 export default function GitHubHeatmap({ username = "Akshay-86" }) {
   const [data, setData] = useState(null);
@@ -57,6 +58,20 @@ export default function GitHubHeatmap({ username = "Akshay-86" }) {
   const contributions = data?.contributions || [];
   const total = data?.total?.lastYear ?? 385;
 
+  // Compute telemetry metrics
+  let longestStreak = 0;
+  let rollingStreak = 0;
+  let activeDays = 0;
+  for (let i = 0; i < contributions.length; i++) {
+    if (contributions[i].count > 0) {
+      activeDays++;
+      rollingStreak++;
+      if (rollingStreak > longestStreak) longestStreak = rollingStreak;
+    } else {
+      rollingStreak = 0;
+    }
+  }
+
   // Group into 52/53 columns of 7 days (Sunday to Saturday)
   const weeks = [];
   let currentWeek = [];
@@ -102,74 +117,91 @@ export default function GitHubHeatmap({ username = "Akshay-86" }) {
   });
 
   return (
-    <div className="w-full bg-white dark:bg-[#0d1117] border border-slate-200 dark:border-neutral-800 rounded-3xl p-6 sm:p-8 shadow-sm">
+    <div className="w-full max-w-full overflow-hidden bg-white dark:bg-[#0d1117] border border-slate-200 dark:border-neutral-800 rounded-3xl p-4 sm:p-8 shadow-sm">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
         <div>
           <div className="flex items-center gap-2">
-            <span className="text-xl">📊</span>
+            <IconActivity className="w-5 h-5 text-emerald-500" />
             <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
               GitHub Contribution Heatmap
             </h3>
           </div>
-          <p className="text-xs text-slate-500 dark:text-neutral-400 mt-0.5">
+          <p className="text-xs text-slate-600 dark:text-neutral-400 mt-0.5">
             Real-time open-source commits, pull requests, and activity
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
-          <span className="px-3 py-1 rounded-full text-xs font-mono font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-800/40">
-            {loading ? "Loading..." : `${total} contributions in the last year`}
+        <div className="flex flex-wrap items-center justify-between sm:justify-end gap-2 w-full sm:w-auto">
+          <span className="px-3 py-1 rounded-full text-xs font-mono font-bold whitespace-nowrap bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-800/40 shrink-0">
+            {loading ? "Loading..." : `${total} contributions (1 yr)`}
           </span>
+          {!loading && activeDays > 0 && (
+            <span className="hidden md:inline-flex px-3 py-1 rounded-full text-xs font-mono font-medium whitespace-nowrap bg-slate-100 dark:bg-neutral-800/80 text-slate-700 dark:text-neutral-300 border border-slate-200 dark:border-neutral-700/60 shrink-0">
+              {longestStreak > 1 ? `${longestStreak}-day streak` : `${activeDays} active days`}
+            </span>
+          )}
           <a
             href={`https://github.com/${username}`}
             target="_blank"
             rel="noreferrer"
-            className="text-xs text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors"
+            className="text-xs text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white transition-colors whitespace-nowrap inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
             title="Open GitHub Profile"
           >
-            @{username} ↗
+            <span>@{username}</span>
+            <IconExternal className="w-3 h-3 text-slate-400" />
           </a>
         </div>
       </div>
 
       {/* Grid container with horizontal scroll on small devices */}
-      <div className="overflow-x-auto pb-2 custom-scrollbar">
-        <div className="min-w-[720px]">
-          {/* Month Labels */}
-          <div className="flex text-[11px] font-mono text-slate-400 dark:text-neutral-500 mb-2 pl-7">
-            {monthLabels.map((m, idx) => (
-              <span
-                key={idx}
-                style={{
-                  position: "relative",
-                  left: `${m.weekIndex * 13.5}px`,
-                  marginRight: idx === monthLabels.length - 1 ? 0 : "-24px",
-                }}
-              >
-                {m.label}
-              </span>
-            ))}
+      <div className="overflow-x-auto pb-2 custom-scrollbar w-full max-w-full [WebkitOverflowScrolling:touch] touch-pan-x overscroll-x-contain">
+        <div className="w-full min-w-[700px]">
+          {/* Month Labels aligned dynamically by percentage matching the grid columns */}
+          <div className="flex w-full mb-2 h-4 select-none">
+            <div className="w-6 sm:w-7 shrink-0" />
+            <div className="relative flex-1 w-full h-full text-[11px] font-mono text-slate-500 dark:text-neutral-400">
+              {monthLabels.map((m, idx) => (
+                <span
+                  key={idx}
+                  className="absolute text-[11px] font-mono whitespace-nowrap transform -translate-x-1/2 first:translate-x-0"
+                  style={{
+                    left: `${(m.weekIndex / Math.max(weeks.length, 1)) * 100}%`,
+                  }}
+                >
+                  {m.label}
+                </span>
+              ))}
+            </div>
           </div>
 
-          <div className="flex gap-2">
-            {/* Day of Week Labels */}
-            <div className="flex flex-col justify-between text-[9px] font-mono text-slate-400 dark:text-neutral-500 pt-1 h-[88px] pr-1">
-              <span>Mon</span>
-              <span>Wed</span>
-              <span>Fri</span>
+          <div className="flex gap-2 sm:gap-2.5 items-stretch w-full">
+            {/* Day of Week Labels matching grid rows */}
+            <div className="w-6 sm:w-7 grid grid-rows-7 gap-[2px] sm:gap-[3px] text-[9px] font-mono text-slate-400 dark:text-neutral-500 select-none shrink-0 pr-1 py-[1px]">
+              <div />
+              <span className="flex items-center leading-none">Mon</span>
+              <div />
+              <span className="flex items-center leading-none">Wed</span>
+              <div />
+              <span className="flex items-center leading-none">Fri</span>
+              <div />
             </div>
 
-            {/* Weeks Columns */}
-            <div className="flex gap-[3px]">
+            {/* Weeks Columns - Responsive CSS Grid expanding to 100% of container */}
+            <div
+              className="w-full flex-1 grid gap-[2px] sm:gap-[3px]"
+              style={{
+                gridTemplateColumns: `repeat(${weeks.length}, minmax(0, 1fr))`,
+              }}
+            >
               {weeks.map((week, wIdx) => (
-                <div key={wIdx} className="flex flex-col gap-[3px]">
+                <div key={wIdx} className="grid grid-rows-7 gap-[2px] sm:gap-[3px] w-full">
                   {week.map((day, dIdx) => {
                     if (!day) {
                       return (
                         <div
                           key={dIdx}
-                          className="w-[10px] h-[10px] rounded-[2px] bg-transparent"
+                          className="w-full aspect-square rounded-[2px] bg-transparent"
                         />
                       );
                     }
@@ -187,12 +219,26 @@ export default function GitHubHeatmap({ username = "Akshay-86" }) {
                       colorClass = "bg-[#216e39] dark:bg-[#39d353]";
                     }
 
+                    const isHovered = hoveredCell?.date === day.date;
+
                     return (
                       <div
                         key={dIdx}
+                        role="button"
+                        tabIndex={0}
+                        aria-label={`${day.count} contributions on ${day.date}`}
                         onMouseEnter={() => setHoveredCell(day)}
                         onMouseLeave={() => setHoveredCell(null)}
-                        className={`w-[10px] h-[10px] rounded-[2px] ${colorClass} transition-all hover:scale-125 cursor-pointer relative`}
+                        onClick={() => setHoveredCell(isHovered ? null : day)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            setHoveredCell(isHovered ? null : day);
+                          }
+                        }}
+                        className={`w-full aspect-square rounded-[2px] ${colorClass} transition-all hover:scale-125 cursor-pointer relative ${
+                          isHovered ? "ring-2 ring-emerald-500 scale-125 z-10" : ""
+                        }`}
                       />
                     );
                   })}
@@ -204,7 +250,7 @@ export default function GitHubHeatmap({ username = "Akshay-86" }) {
       </div>
 
       {/* Footer Legend and Tooltip Display */}
-      <div className="mt-4 pt-4 border-t border-slate-100 dark:border-neutral-800/80 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 dark:text-neutral-400 gap-2">
+      <div className="mt-4 pt-4 border-t border-slate-100 dark:border-neutral-800/80 flex flex-col sm:flex-row items-start sm:items-center justify-between text-xs text-slate-600 dark:text-neutral-400 gap-2">
         <div className="font-mono text-[11px] min-h-[18px]">
           {hoveredCell ? (
             <span className="text-slate-900 dark:text-white font-medium">
@@ -216,12 +262,12 @@ export default function GitHubHeatmap({ username = "Akshay-86" }) {
               })}
             </span>
           ) : (
-            <span>Hover over any square for daily activity details</span>
+            <span>Hover or tap any square for daily activity details</span>
           )}
         </div>
 
         {/* Legend */}
-        <div className="flex items-center gap-1.5 text-[11px] font-mono">
+        <div className="flex items-center gap-1.5 text-[11px] font-mono shrink-0">
           <span>Less</span>
           <span className="w-2.5 h-2.5 rounded-[2px] bg-slate-100 dark:bg-[#161b22] border border-slate-200/50 dark:border-neutral-800" />
           <span className="w-2.5 h-2.5 rounded-[2px] bg-[#9be9a8] dark:bg-[#0e4429]" />

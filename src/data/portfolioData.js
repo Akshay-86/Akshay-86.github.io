@@ -48,7 +48,7 @@ export const NAV_LINKS = [
 export const SKILLS_DATA = [
   {
     category: "Mobile & Native Android",
-    icon: "📱",
+    icon: "mobile",
     color: "emerald",
     tools: [
       "Kotlin",
@@ -63,7 +63,7 @@ export const SKILLS_DATA = [
   },
   {
     category: "Core & Systems Engineering",
-    icon: "⚡",
+    icon: "systems",
     color: "blue",
     tools: [
       "C & Modern C++",
@@ -77,7 +77,7 @@ export const SKILLS_DATA = [
   },
   {
     category: "Cloud, DBs & Security",
-    icon: "☁️",
+    icon: "cloud",
     color: "purple",
     tools: [
       "Firebase Firestore & Auth",
@@ -90,7 +90,7 @@ export const SKILLS_DATA = [
   },
   {
     category: "DevOps, Tools & Web",
-    icon: "🛠️",
+    icon: "tools",
     color: "amber",
     tools: [
       "Git & GitHub Workflows",
@@ -129,25 +129,25 @@ export const EXPERIENCE_DATA = [
 
 export const ACHIEVEMENTS_DATA = [
   {
-    icon: "🐧",
+    icon: "linux",
     title: "The Linux Quest (Ultimate Mission)",
     tag: "Aspiration & Mission",
     desc: "Dedicated to contributing to the global open-source community, with the north-star goal of landing an accepted patch in the mainline Linux kernel."
   },
   {
-    icon: "🎵",
+    icon: "media",
     title: "Mueso — Native Android Music Engine",
     tag: "Open Source Product",
     desc: "Architected a full-featured Android music player bridging offline storage, background audio streaming, SponsorBlock skipping, and automated multi-architecture APK releases."
   },
   {
-    icon: "🛡️",
+    icon: "security",
     title: "LazyVault — Zero-Trust Edge Storage",
     tag: "Security & Systems",
     desc: "Engineered an asynchronous, hardware-backed encrypted storage protocol turning dormant Android devices into secure, human-authorized edge nodes without battery drain."
   },
   {
-    icon: "🤟",
+    icon: "ai",
     title: "VoxIgnota — Real-Time ASL Edge AI",
     tag: "On-Device ML",
     desc: "Built an on-device American Sign Language translator performing computer vision inference locally on Android camera frames in real time."
@@ -169,20 +169,26 @@ export const PROJECT_METADATA_OVERRIDES = {
     techStack: ["Kotlin", "Android SDK", "ExoPlayer", "Room", "Material 3"],
     defaultRelease: {
       tagName: "Pre_Builds",
-      version: "v1.4.0 (Pre_Builds)",
+      version: "v1.4.0",
+      rawName: "Pre_Builds (263bf8b)",
+      publishedAt: "2026-03-01T00:00:00Z",
+      body: "Automated pre-build release with optimized multi-architecture APK binaries.",
+      htmlUrl: "https://github.com/Akshay-86/Mueso/releases/tag/Pre_Builds",
+      isPrerelease: true,
       hasApk: true,
       primaryAsset: {
         name: "app-universal-release.apk",
         downloadUrl: "https://github.com/Akshay-86/Mueso/releases/download/Pre_Builds/app-universal-release.apk",
+        sizeBytes: 7549747,
         sizeFormatted: "7.2 MB",
         arch: "Universal",
         isApk: true,
       },
       allAssets: [
-        { name: "app-universal-release.apk", downloadUrl: "https://github.com/Akshay-86/Mueso/releases/download/Pre_Builds/app-universal-release.apk", sizeFormatted: "7.2 MB", arch: "Universal", isApk: true },
-        { name: "app-arm64-v8a-release.apk", downloadUrl: "https://github.com/Akshay-86/Mueso/releases/download/Pre_Builds/app-arm64-v8a-release.apk", sizeFormatted: "7.1 MB", arch: "ARM64 (v8a)", isApk: true },
-        { name: "app-armeabi-v7a-release.apk", downloadUrl: "https://github.com/Akshay-86/Mueso/releases/download/Pre_Builds/app-armeabi-v7a-release.apk", sizeFormatted: "7.1 MB", arch: "ARMv7", isApk: true },
-        { name: "app-x86_64-release.apk", downloadUrl: "https://github.com/Akshay-86/Mueso/releases/download/Pre_Builds/app-x86_64-release.apk", sizeFormatted: "7.1 MB", arch: "x86_64", isApk: true },
+        { name: "app-universal-release.apk", downloadUrl: "https://github.com/Akshay-86/Mueso/releases/download/Pre_Builds/app-universal-release.apk", sizeBytes: 7549747, sizeFormatted: "7.2 MB", arch: "Universal", isApk: true },
+        { name: "app-arm64-v8a-release.apk", downloadUrl: "https://github.com/Akshay-86/Mueso/releases/download/Pre_Builds/app-arm64-v8a-release.apk", sizeBytes: 7444889, sizeFormatted: "7.1 MB", arch: "ARM64 (v8a)", isApk: true },
+        { name: "app-armeabi-v7a-release.apk", downloadUrl: "https://github.com/Akshay-86/Mueso/releases/download/Pre_Builds/app-armeabi-v7a-release.apk", sizeBytes: 7444889, sizeFormatted: "7.1 MB", arch: "ARMv7 (armeabi)", isApk: true },
+        { name: "app-x86_64-release.apk", downloadUrl: "https://github.com/Akshay-86/Mueso/releases/download/Pre_Builds/app-x86_64-release.apk", sizeBytes: 7444889, sizeFormatted: "7.1 MB", arch: "x86_64", isApk: true },
       ],
     },
   },
@@ -196,20 +202,26 @@ export const PROJECT_METADATA_OVERRIDES = {
     techStack: ["Kotlin", "Android NDK", "Cryptography", "Firebase", "TypeScript"],
     defaultRelease: {
       tagName: "Pre_Builds",
-      version: "Pre_Builds (Latest)",
+      version: "Pre-Build",
+      rawName: "Pre_Builds (17c8897)",
+      publishedAt: "2026-03-01T00:00:00Z",
+      body: "Zero-Trust edge storage protocol pre-build release binaries.",
+      htmlUrl: "https://github.com/Akshay-86/LazyVault/releases/tag/Pre_Builds",
+      isPrerelease: true,
       hasApk: true,
       primaryAsset: {
         name: "app-universal-release.apk",
         downloadUrl: "https://github.com/Akshay-86/LazyVault/releases/download/Pre_Builds/app-universal-release.apk",
+        sizeBytes: 52219084,
         sizeFormatted: "49.8 MB",
         arch: "Universal",
         isApk: true,
       },
       allAssets: [
-        { name: "app-universal-release.apk", downloadUrl: "https://github.com/Akshay-86/LazyVault/releases/download/Pre_Builds/app-universal-release.apk", sizeFormatted: "49.8 MB", arch: "Universal", isApk: true },
-        { name: "app-arm64-v8a-release.apk", downloadUrl: "https://github.com/Akshay-86/LazyVault/releases/download/Pre_Builds/app-arm64-v8a-release.apk", sizeFormatted: "19.5 MB", arch: "ARM64 (v8a)", isApk: true },
-        { name: "app-armeabi-v7a-release.apk", downloadUrl: "https://github.com/Akshay-86/LazyVault/releases/download/Pre_Builds/app-armeabi-v7a-release.apk", sizeFormatted: "16.2 MB", arch: "ARMv7", isApk: true },
-        { name: "app-x86_64-release.apk", downloadUrl: "https://github.com/Akshay-86/LazyVault/releases/download/Pre_Builds/app-x86_64-release.apk", sizeFormatted: "22.3 MB", arch: "x86_64", isApk: true },
+        { name: "app-universal-release.apk", downloadUrl: "https://github.com/Akshay-86/LazyVault/releases/download/Pre_Builds/app-universal-release.apk", sizeBytes: 52219084, sizeFormatted: "49.8 MB", arch: "Universal", isApk: true },
+        { name: "app-arm64-v8a-release.apk", downloadUrl: "https://github.com/Akshay-86/LazyVault/releases/download/Pre_Builds/app-arm64-v8a-release.apk", sizeBytes: 20447232, sizeFormatted: "19.5 MB", arch: "ARM64 (v8a)", isApk: true },
+        { name: "app-armeabi-v7a-release.apk", downloadUrl: "https://github.com/Akshay-86/LazyVault/releases/download/Pre_Builds/app-armeabi-v7a-release.apk", sizeBytes: 16986931, sizeFormatted: "16.2 MB", arch: "ARMv7 (armeabi)", isApk: true },
+        { name: "app-x86_64-release.apk", downloadUrl: "https://github.com/Akshay-86/LazyVault/releases/download/Pre_Builds/app-x86_64-release.apk", sizeBytes: 23383244, sizeFormatted: "22.3 MB", arch: "x86_64", isApk: true },
       ],
     },
   },
@@ -224,20 +236,26 @@ export const PROJECT_METADATA_OVERRIDES = {
     defaultRelease: {
       tagName: "latest",
       version: "Latest Release",
+      rawName: "Termux (Secondary User Support) - Latest Release",
+      publishedAt: "2026-02-15T00:00:00Z",
+      body: "Enhanced Termux release packages with secondary user profile stability.",
+      htmlUrl: "https://github.com/Akshay-86/termux-app/releases/tag/latest",
+      isPrerelease: false,
       hasApk: true,
       primaryAsset: {
         name: "termux-app_apt-android-7-release_universal.apk",
         downloadUrl: "https://github.com/Akshay-86/termux-app/releases/download/latest/termux-app_apt-android-7-release_universal.apk",
+        sizeBytes: 120376524,
         sizeFormatted: "114.8 MB",
         arch: "Universal",
         isApk: true,
       },
       allAssets: [
-        { name: "termux-app_apt-android-7-release_universal.apk", downloadUrl: "https://github.com/Akshay-86/termux-app/releases/download/latest/termux-app_apt-android-7-release_universal.apk", sizeFormatted: "114.8 MB", arch: "Universal", isApk: true },
-        { name: "termux-app_apt-android-7-release_arm64-v8a.apk", downloadUrl: "https://github.com/Akshay-86/termux-app/releases/download/latest/termux-app_apt-android-7-release_arm64-v8a.apk", sizeFormatted: "32.0 MB", arch: "ARM64 (v8a)", isApk: true },
-        { name: "termux-app_apt-android-7-release_armeabi-v7a.apk", downloadUrl: "https://github.com/Akshay-86/termux-app/releases/download/latest/termux-app_apt-android-7-release_armeabi-v7a.apk", sizeFormatted: "29.1 MB", arch: "ARMv7", isApk: true },
-        { name: "termux-app_apt-android-7-release_x86_64.apk", downloadUrl: "https://github.com/Akshay-86/termux-app/releases/download/latest/termux-app_apt-android-7-release_x86_64.apk", sizeFormatted: "31.9 MB", arch: "x86_64", isApk: true },
-        { name: "termux-app_apt-android-7-release_x86.apk", downloadUrl: "https://github.com/Akshay-86/termux-app/releases/download/latest/termux-app_apt-android-7-release_x86.apk", sizeFormatted: "31.2 MB", arch: "x86", isApk: true },
+        { name: "termux-app_apt-android-7-release_universal.apk", downloadUrl: "https://github.com/Akshay-86/termux-app/releases/download/latest/termux-app_apt-android-7-release_universal.apk", sizeBytes: 120376524, sizeFormatted: "114.8 MB", arch: "Universal", isApk: true },
+        { name: "termux-app_apt-android-7-release_arm64-v8a.apk", downloadUrl: "https://github.com/Akshay-86/termux-app/releases/download/latest/termux-app_apt-android-7-release_arm64-v8a.apk", sizeBytes: 33554432, sizeFormatted: "32.0 MB", arch: "ARM64 (v8a)", isApk: true },
+        { name: "termux-app_apt-android-7-release_armeabi-v7a.apk", downloadUrl: "https://github.com/Akshay-86/termux-app/releases/download/latest/termux-app_apt-android-7-release_armeabi-v7a.apk", sizeBytes: 30513561, sizeFormatted: "29.1 MB", arch: "ARMv7 (armeabi)", isApk: true },
+        { name: "termux-app_apt-android-7-release_x86_64.apk", downloadUrl: "https://github.com/Akshay-86/termux-app/releases/download/latest/termux-app_apt-android-7-release_x86_64.apk", sizeBytes: 33449574, sizeFormatted: "31.9 MB", arch: "x86_64", isApk: true },
+        { name: "termux-app_apt-android-7-release_x86.apk", downloadUrl: "https://github.com/Akshay-86/termux-app/releases/download/latest/termux-app_apt-android-7-release_x86.apk", sizeBytes: 32715571, sizeFormatted: "31.2 MB", arch: "x86 (32-bit)", isApk: true },
       ],
     },
   },
@@ -252,16 +270,22 @@ export const PROJECT_METADATA_OVERRIDES = {
     defaultRelease: {
       tagName: "v2.5.6",
       version: "v2.5.6",
+      rawName: "v2.5.6",
+      publishedAt: "2026-01-20T00:00:00Z",
+      body: "VoxIgnota on-device real-time ASL sign translator APK release.",
+      htmlUrl: "https://github.com/Akshay-86/Sign_Translator/releases/tag/v2.5.6",
+      isPrerelease: false,
       hasApk: true,
       primaryAsset: {
         name: "VoxIgnota.apk",
         downloadUrl: "https://github.com/Akshay-86/Sign_Translator/releases/download/v2.5.6/VoxIgnota.apk",
+        sizeBytes: 35546726,
         sizeFormatted: "33.9 MB",
         arch: "Android APK",
         isApk: true,
       },
       allAssets: [
-        { name: "VoxIgnota.apk", downloadUrl: "https://github.com/Akshay-86/Sign_Translator/releases/download/v2.5.6/VoxIgnota.apk", sizeFormatted: "33.9 MB", arch: "Android APK", isApk: true },
+        { name: "VoxIgnota.apk", downloadUrl: "https://github.com/Akshay-86/Sign_Translator/releases/download/v2.5.6/VoxIgnota.apk", sizeBytes: 35546726, sizeFormatted: "33.9 MB", arch: "Android APK", isApk: true },
       ],
     },
   },
@@ -299,7 +323,7 @@ export const PROJECT_METADATA_OVERRIDES = {
  */
 export const PROJECT_FILTER_CATEGORIES = [
   { id: "all", label: "All Projects" },
-  { id: "apk", label: "APKs & Releases 📱" },
+  { id: "apk", label: "APKs & Releases" },
   { id: "android", label: "Android & Kotlin" },
   { id: "systems", label: "C++ & Systems" },
   { id: "web", label: "Web & Fullstack" },
