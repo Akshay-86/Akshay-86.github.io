@@ -1,12 +1,216 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { IconActivity, IconExternal } from "./Icons";
+import { IconActivity, IconExternal, IconTerminal } from "./Icons";
 
-export default function GitHubHeatmap({ username = "Akshay-86" }) {
+const HEATMAP_THEMES = {
+  minimal: {
+    container:
+      "bg-white dark:bg-[#0a0a0a] border border-slate-200 dark:border-neutral-800 rounded-xl p-5 sm:p-8",
+    accentBar: null,
+    eyebrow: null,
+    headerDivider: "",
+    iconWrap: "shrink-0",
+    iconClass: "w-4 h-4 text-slate-900 dark:text-neutral-200",
+    title:
+      "text-sm sm:text-base font-semibold tracking-tight text-slate-900 dark:text-white",
+    titleText: "GitHub Contribution Heatmap",
+    subtitle: "text-xs text-slate-500 dark:text-neutral-400 mt-0.5",
+    subtitleText: "Open-source commits, pull requests, and daily activity",
+    countPill:
+      "px-2.5 py-0.5 rounded-md text-[11px] font-mono font-medium whitespace-nowrap bg-slate-100 text-slate-800 dark:bg-neutral-900 dark:text-neutral-200 border border-slate-200 dark:border-neutral-800 shrink-0",
+    streakPill:
+      "hidden md:inline-flex px-2.5 py-0.5 rounded-md text-[11px] font-mono whitespace-nowrap text-slate-600 dark:text-neutral-400 border border-slate-200 dark:border-neutral-800 shrink-0",
+    profileLink:
+      "text-xs font-mono text-slate-600 hover:text-slate-900 dark:text-neutral-400 dark:hover:text-white transition-colors whitespace-nowrap inline-flex items-center gap-1.5 shrink-0 cursor-pointer focus:outline-none focus:ring-1 focus:ring-slate-400 rounded-sm",
+    profileIcon: "w-3 h-3 text-slate-400 dark:text-neutral-500",
+    gridWrap: "",
+    monthText: "text-slate-500 dark:text-neutral-400",
+    dayText: "text-slate-400 dark:text-neutral-500",
+    cellRadius: "rounded-[2px]",
+    levels: [
+      "bg-slate-100 dark:bg-neutral-900 border border-slate-200/80 dark:border-neutral-800",
+      "bg-emerald-200 dark:bg-emerald-950 border border-emerald-300/60 dark:border-emerald-900",
+      "bg-emerald-400 dark:bg-emerald-800",
+      "bg-emerald-600 dark:bg-emerald-600",
+      "bg-emerald-800 dark:bg-emerald-400",
+    ],
+    hoverRing: "ring-2 ring-slate-900 dark:ring-white",
+    focusRing: "focus:outline-none focus:ring-1 focus:ring-slate-500",
+    footer:
+      "mt-4 pt-4 border-t border-slate-200 dark:border-neutral-800 text-slate-500 dark:text-neutral-400",
+    activeText: "text-slate-900 dark:text-white font-medium",
+    activeDot: "w-1.5 h-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400 shrink-0",
+    idleText: "Hover or tap any square for daily activity details",
+  },
+  bento: {
+    container:
+      "bg-white dark:bg-[#111] border border-slate-200 dark:border-neutral-800 rounded-[2rem] p-5 sm:p-8 shadow-sm",
+    accentBar: null,
+    eyebrow: null,
+    headerDivider: "",
+    iconWrap:
+      "w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200/70 dark:border-indigo-800/50 flex items-center justify-center shrink-0",
+    iconClass: "w-4 h-4 text-indigo-600 dark:text-indigo-400",
+    title:
+      "text-base sm:text-lg font-extrabold tracking-tight text-slate-900 dark:text-white",
+    titleText: "GitHub Contribution Heatmap",
+    subtitle: "text-xs text-slate-600 dark:text-neutral-400 mt-0.5",
+    subtitleText: "Real-time open-source commits, pull requests, and activity",
+    countPill:
+      "px-3 py-1 rounded-full text-xs font-mono font-bold whitespace-nowrap bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 shrink-0",
+    streakPill:
+      "hidden md:inline-flex px-3 py-1 rounded-full text-xs font-mono font-semibold whitespace-nowrap bg-indigo-50 text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-800/50 shrink-0",
+    profileLink:
+      "px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 text-xs font-semibold text-slate-700 hover:text-slate-900 dark:text-neutral-200 dark:hover:text-white transition-colors whitespace-nowrap inline-flex items-center gap-1.5 shrink-0 cursor-pointer focus:outline-none focus:ring-2 focus:ring-indigo-500/40",
+    profileIcon: "w-3 h-3 text-slate-500 dark:text-neutral-400",
+    gridWrap:
+      "bg-slate-50 dark:bg-[#161616] border border-slate-200/70 dark:border-neutral-800/80 rounded-2xl p-3.5 sm:p-5",
+    monthText: "text-slate-500 dark:text-neutral-400",
+    dayText: "text-slate-400 dark:text-neutral-500",
+    cellRadius: "rounded-[3px]",
+    levels: [
+      "bg-slate-200/75 dark:bg-[#222] border border-slate-300/40 dark:border-neutral-800",
+      "bg-[#9be9a8] dark:bg-[#0e4429]",
+      "bg-[#40c463] dark:bg-[#006d32]",
+      "bg-[#30a14e] dark:bg-[#26a641]",
+      "bg-[#216e39] dark:bg-[#39d353]",
+    ],
+    hoverRing: "ring-2 ring-indigo-500 dark:ring-indigo-400",
+    focusRing: "focus:outline-none focus:ring-2 focus:ring-indigo-500/60",
+    footer:
+      "mt-4 pt-4 border-t border-slate-200/80 dark:border-neutral-800 text-slate-600 dark:text-neutral-400",
+    activeText: "text-slate-900 dark:text-white font-semibold",
+    activeDot: "w-2 h-2 rounded-full bg-indigo-500 dark:bg-indigo-400 shrink-0",
+    idleText: "Hover or tap any square for daily activity details",
+  },
+  glass: {
+    container:
+      "bg-white/50 dark:bg-black/30 backdrop-blur-2xl border border-white/70 dark:border-white/15 rounded-[2.5rem] p-5 sm:p-8 shadow-lg",
+    accentBar: null,
+    eyebrow: null,
+    headerDivider: "",
+    iconWrap:
+      "w-9 h-9 rounded-full bg-blue-500/15 dark:bg-blue-400/15 border border-blue-500/25 dark:border-blue-300/25 backdrop-blur-md flex items-center justify-center shrink-0",
+    iconClass: "w-4 h-4 text-blue-700 dark:text-blue-300",
+    title:
+      "text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white",
+    titleText: "GitHub Contribution Heatmap",
+    subtitle: "text-xs text-slate-600 dark:text-slate-300/85 mt-0.5",
+    subtitleText: "Real-time open-source commits, pull requests, and activity",
+    countPill:
+      "px-3 py-1 rounded-full text-xs font-mono font-semibold whitespace-nowrap bg-blue-500/15 text-blue-900 dark:bg-blue-400/15 dark:text-blue-200 border border-blue-500/30 dark:border-blue-300/25 backdrop-blur-md shrink-0",
+    streakPill:
+      "hidden md:inline-flex px-3 py-1 rounded-full text-xs font-mono font-medium whitespace-nowrap bg-indigo-500/10 text-indigo-900 dark:bg-indigo-400/15 dark:text-indigo-200 border border-indigo-500/25 dark:border-indigo-300/20 backdrop-blur-md shrink-0",
+    profileLink:
+      "px-2.5 py-1 rounded-full bg-white/65 hover:bg-white/90 dark:bg-white/10 dark:hover:bg-white/20 border border-white/80 dark:border-white/15 backdrop-blur-md text-xs font-medium text-slate-800 hover:text-slate-950 dark:text-slate-200 dark:hover:text-white transition-all whitespace-nowrap inline-flex items-center gap-1.5 shrink-0 cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500/40",
+    profileIcon: "w-3 h-3 text-slate-600 dark:text-slate-300",
+    gridWrap:
+      "bg-white/40 dark:bg-white/[0.04] border border-white/70 dark:border-white/10 rounded-3xl p-3.5 sm:p-5 backdrop-blur-md",
+    monthText: "text-slate-600 dark:text-slate-300/85",
+    dayText: "text-slate-600 dark:text-slate-400",
+    cellRadius: "rounded-[3px]",
+    levels: [
+      "bg-slate-900/[0.07] dark:bg-white/[0.07] border border-slate-900/[0.08] dark:border-white/[0.1]",
+      "bg-blue-200 dark:bg-blue-950/90 border border-blue-300/60 dark:border-blue-800/60",
+      "bg-blue-400 dark:bg-blue-700/90",
+      "bg-indigo-500 dark:bg-blue-500",
+      "bg-indigo-700 dark:bg-indigo-400",
+    ],
+    hoverRing: "ring-2 ring-blue-700 dark:ring-blue-300",
+    focusRing: "focus:outline-none focus:ring-2 focus:ring-blue-500/60",
+    footer:
+      "mt-4 pt-4 border-t border-slate-900/10 dark:border-white/10 text-slate-600 dark:text-slate-300",
+    activeText: "text-slate-900 dark:text-white font-semibold",
+    activeDot: "w-2 h-2 rounded-full bg-blue-600 dark:bg-blue-300 shrink-0",
+    idleText: "Hover or tap any square for daily activity details",
+  },
+  cyber: {
+    container:
+      "relative font-mono bg-cyan-50/60 dark:bg-[#050510]/90 border border-cyan-400 dark:border-cyan-500/40 rounded-none p-5 sm:p-8",
+    accentBar: "h-[2px] w-full bg-cyan-500 dark:bg-[#00f0ff] absolute top-0 left-0",
+    eyebrow: "// COMMIT_TELEMETRY",
+    headerDivider: "pb-4 border-b border-cyan-300 dark:border-cyan-500/30",
+    iconWrap: "shrink-0",
+    iconClass: "w-4 h-4 text-cyan-700 dark:text-[#00f0ff]",
+    title:
+      "text-sm sm:text-base font-black uppercase tracking-wider text-cyan-950 dark:text-[#00f0ff]",
+    titleText: "Contribution Matrix",
+    subtitle: "text-[11px] font-mono text-cyan-800 dark:text-cyan-300/80 mt-0.5",
+    subtitleText: "LIVE COMMITS // PULL REQUESTS // 365D STREAM",
+    countPill:
+      "px-2.5 py-1 rounded-none text-[11px] font-mono font-bold uppercase tracking-wider whitespace-nowrap bg-cyan-100 text-cyan-950 dark:bg-[#00f0ff]/15 dark:text-[#00f0ff] border border-cyan-500 dark:border-[#00f0ff]/50 shrink-0",
+    streakPill:
+      "hidden md:inline-flex px-2.5 py-1 rounded-none text-[11px] font-mono uppercase tracking-wider whitespace-nowrap bg-white/80 text-cyan-900 dark:bg-cyan-950/60 dark:text-cyan-300 border border-cyan-400/70 dark:border-cyan-500/40 shrink-0",
+    profileLink:
+      "px-2.5 py-1 rounded-none border border-cyan-500/70 dark:border-cyan-500/40 text-cyan-900 dark:text-cyan-300 hover:bg-cyan-700 hover:text-white dark:hover:bg-[#00f0ff] dark:hover:text-[#050510] text-[11px] font-mono uppercase tracking-wider transition-colors whitespace-nowrap inline-flex items-center gap-1.5 shrink-0 cursor-pointer focus:outline-none focus:ring-1 focus:ring-cyan-400",
+    profileIcon: "w-3 h-3 opacity-80",
+    gridWrap: "pt-1",
+    monthText: "text-cyan-800 dark:text-cyan-400/85",
+    dayText: "text-cyan-700 dark:text-cyan-500/80",
+    cellRadius: "rounded-none",
+    levels: [
+      "bg-cyan-100/80 dark:bg-cyan-950/40 border border-cyan-300/80 dark:border-cyan-900/70",
+      "bg-cyan-300 dark:bg-cyan-900 border border-cyan-400/70 dark:border-cyan-800",
+      "bg-cyan-500 dark:bg-cyan-700",
+      "bg-cyan-700 dark:bg-cyan-400",
+      "bg-cyan-950 dark:bg-[#00f0ff]",
+    ],
+    hoverRing: "ring-1 ring-cyan-950 dark:ring-[#00f0ff]",
+    focusRing: "focus:outline-none focus:ring-1 focus:ring-cyan-400",
+    footer:
+      "mt-4 pt-4 border-t border-cyan-300 dark:border-cyan-500/30 text-cyan-800 dark:text-cyan-300/80",
+    activeText: "text-cyan-950 dark:text-[#00f0ff] font-bold uppercase tracking-wide",
+    activeDot: "w-2 h-2 rounded-none bg-cyan-600 dark:bg-[#00f0ff] shrink-0",
+    idleText: "SELECT OR HOVER CELL FOR DAILY TELEMETRY",
+  },
+  terminal: {
+    container:
+      "font-mono bg-green-50/70 dark:bg-[#050a07] border border-green-700/40 dark:border-green-500/30 rounded-md p-4 sm:p-6",
+    accentBar: null,
+    eyebrow: null,
+    headerDivider: "pb-3 border-b border-green-700/25 dark:border-green-500/25",
+    iconWrap: "shrink-0",
+    iconClass: "w-4 h-4 text-green-800 dark:text-[#00ff00]",
+    title: "text-xs sm:text-sm font-bold text-green-950 dark:text-[#00ff00] tracking-tight",
+    titleText: "$ git-activity --last-year",
+    subtitle: "text-[11px] font-mono text-green-800/90 dark:text-green-400/80 mt-0.5",
+    subtitleText: "stdout: 52-week commit & contribution matrix",
+    countPill:
+      "px-2 py-0.5 rounded-sm text-[11px] font-mono font-bold whitespace-nowrap bg-green-700/10 text-green-950 dark:bg-green-500/15 dark:text-[#00ff00] border border-green-700/40 dark:border-green-500/40 shrink-0",
+    streakPill:
+      "hidden md:inline-flex px-2 py-0.5 rounded-sm text-[11px] font-mono whitespace-nowrap text-green-900 dark:text-green-300 border border-green-700/30 dark:border-green-500/30 shrink-0",
+    profileLink:
+      "text-[11px] font-mono text-green-800 hover:text-green-950 dark:text-green-400 dark:hover:text-[#00ff00] underline decoration-green-700/40 dark:decoration-green-500/40 underline-offset-2 transition-colors whitespace-nowrap inline-flex items-center gap-1.5 shrink-0 cursor-pointer focus:outline-none focus:ring-1 focus:ring-green-500 rounded-sm",
+    profileIcon: "w-3 h-3 text-green-700 dark:text-green-500",
+    gridWrap: "pt-1",
+    monthText: "text-green-800 dark:text-green-400/85",
+    dayText: "text-green-700 dark:text-green-500/75",
+    cellRadius: "rounded-[1px]",
+    levels: [
+      "bg-green-900/[0.08] dark:bg-[#0d1912] border border-green-700/20 dark:border-green-900/70",
+      "bg-green-200 dark:bg-green-950 border border-green-500/30 dark:border-green-800/70",
+      "bg-green-400 dark:bg-green-700",
+      "bg-green-600 dark:bg-green-500",
+      "bg-green-900 dark:bg-[#00ff00]",
+    ],
+    hoverRing: "ring-1 ring-green-950 dark:ring-[#00ff00]",
+    focusRing: "focus:outline-none focus:ring-1 focus:ring-green-500",
+    footer:
+      "mt-4 pt-3 border-t border-green-700/25 dark:border-green-500/25 text-green-800 dark:text-green-400/85",
+    activeText: "text-green-950 dark:text-[#00ff00] font-bold",
+    activeDot: null,
+    idleText: "hover or tap any cell to inspect daily count",
+  },
+};
+
+export default function GitHubHeatmap({ username = "Akshay-86", variant = "minimal" }) {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [hoveredCell, setHoveredCell] = useState(null);
+
+  const theme = HEATMAP_THEMES[variant] || HEATMAP_THEMES.minimal;
+  const isTerminal = variant === "terminal";
 
   useEffect(() => {
     let isMounted = true;
@@ -116,28 +320,49 @@ export default function GitHubHeatmap({ username = "Akshay-86" }) {
     }
   });
 
+  const getLevelClass = (level) => {
+    if (level >= 4) return theme.levels[4];
+    if (level === 3) return theme.levels[3];
+    if (level === 2) return theme.levels[2];
+    if (level === 1) return theme.levels[1];
+    return theme.levels[0];
+  };
+
   return (
-    <div className="w-full max-w-full overflow-hidden bg-white dark:bg-[#0d1117] border border-slate-200 dark:border-neutral-800 rounded-3xl p-4 sm:p-8 shadow-sm">
+    <div className={`w-full max-w-full overflow-hidden ${theme.container}`}>
+      {theme.accentBar && <div className={theme.accentBar} aria-hidden="true" />}
+
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
-        <div>
-          <div className="flex items-center gap-2">
-            <IconActivity className="w-5 h-5 text-emerald-500" />
-            <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
-              GitHub Contribution Heatmap
+      <div
+        className={`flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 ${theme.headerDivider}`}
+      >
+        <div className="min-w-0">
+          {theme.eyebrow && (
+            <div className="text-[10px] font-mono uppercase tracking-[0.22em] text-cyan-700 dark:text-cyan-400 mb-1">
+              {theme.eyebrow}
+            </div>
+          )}
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className={theme.iconWrap}>
+              {isTerminal ? (
+                <IconTerminal className={theme.iconClass} />
+              ) : (
+                <IconActivity className={theme.iconClass} />
+              )}
+            </div>
+            <h3 className={`${theme.title} truncate`}>
+              {theme.titleText}
             </h3>
           </div>
-          <p className="text-xs text-slate-600 dark:text-neutral-400 mt-0.5">
-            Real-time open-source commits, pull requests, and activity
-          </p>
+          <p className={theme.subtitle}>{theme.subtitleText}</p>
         </div>
 
         <div className="flex flex-wrap items-center justify-between sm:justify-end gap-2 w-full sm:w-auto">
-          <span className="px-3 py-1 rounded-full text-xs font-mono font-bold whitespace-nowrap bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-800/40 shrink-0">
+          <span className={theme.countPill}>
             {loading ? "Loading..." : `${total} contributions (1 yr)`}
           </span>
           {!loading && activeDays > 0 && (
-            <span className="hidden md:inline-flex px-3 py-1 rounded-full text-xs font-mono font-medium whitespace-nowrap bg-slate-100 dark:bg-neutral-800/80 text-slate-700 dark:text-neutral-300 border border-slate-200 dark:border-neutral-700/60 shrink-0">
+            <span className={theme.streakPill}>
               {longestStreak > 1 ? `${longestStreak}-day streak` : `${activeDays} active days`}
             </span>
           )}
@@ -145,135 +370,136 @@ export default function GitHubHeatmap({ username = "Akshay-86" }) {
             href={`https://github.com/${username}`}
             target="_blank"
             rel="noreferrer"
-            className="text-xs text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white transition-colors whitespace-nowrap inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
+            className={theme.profileLink}
             title="Open GitHub Profile"
           >
             <span>@{username}</span>
-            <IconExternal className="w-3 h-3 text-slate-400" />
+            <IconExternal className={theme.profileIcon} />
           </a>
         </div>
       </div>
 
       {/* Grid container with horizontal scroll on small devices */}
-      <div className="overflow-x-auto pb-2 custom-scrollbar w-full max-w-full [WebkitOverflowScrolling:touch] touch-pan-x overscroll-x-contain">
-        <div className="w-full min-w-[700px]">
-          {/* Month Labels aligned dynamically by percentage matching the grid columns */}
-          <div className="flex w-full mb-2 h-4 select-none">
-            <div className="w-6 sm:w-7 shrink-0" />
-            <div className="relative flex-1 w-full h-full text-[11px] font-mono text-slate-500 dark:text-neutral-400">
-              {monthLabels.map((m, idx) => (
-                <span
-                  key={idx}
-                  className="absolute text-[11px] font-mono whitespace-nowrap transform -translate-x-1/2 first:translate-x-0"
-                  style={{
-                    left: `${(m.weekIndex / Math.max(weeks.length, 1)) * 100}%`,
-                  }}
-                >
-                  {m.label}
-                </span>
-              ))}
-            </div>
-          </div>
-
-          <div className="flex gap-2 sm:gap-2.5 items-stretch w-full">
-            {/* Day of Week Labels matching grid rows */}
-            <div className="w-6 sm:w-7 grid grid-rows-7 gap-[2px] sm:gap-[3px] text-[9px] font-mono text-slate-400 dark:text-neutral-500 select-none shrink-0 pr-1 py-[1px]">
-              <div />
-              <span className="flex items-center leading-none">Mon</span>
-              <div />
-              <span className="flex items-center leading-none">Wed</span>
-              <div />
-              <span className="flex items-center leading-none">Fri</span>
-              <div />
+      <div className={theme.gridWrap}>
+        <div className="overflow-x-auto pb-2 custom-scrollbar w-full max-w-full [-webkit-overflow-scrolling:touch] touch-pan-x overscroll-x-contain">
+          <div className="w-full min-w-[700px]">
+            {/* Month Labels aligned dynamically by percentage matching the grid columns */}
+            <div className="flex w-full mb-2 h-4 select-none">
+              <div className="w-6 sm:w-7 shrink-0" />
+              <div className={`relative flex-1 w-full h-full text-[11px] font-mono ${theme.monthText}`}>
+                {monthLabels.map((m, idx) => (
+                  <span
+                    key={idx}
+                    className="absolute text-[11px] font-mono whitespace-nowrap transform -translate-x-1/2 first:translate-x-0"
+                    style={{
+                      left: `${(m.weekIndex / Math.max(weeks.length, 1)) * 100}%`,
+                    }}
+                  >
+                    {m.label}
+                  </span>
+                ))}
+              </div>
             </div>
 
-            {/* Weeks Columns - Responsive CSS Grid expanding to 100% of container */}
-            <div
-              className="w-full flex-1 grid gap-[2px] sm:gap-[3px]"
-              style={{
-                gridTemplateColumns: `repeat(${weeks.length}, minmax(0, 1fr))`,
-              }}
-            >
-              {weeks.map((week, wIdx) => (
-                <div key={wIdx} className="grid grid-rows-7 gap-[2px] sm:gap-[3px] w-full">
-                  {week.map((day, dIdx) => {
-                    if (!day) {
+            <div className="flex gap-2 sm:gap-2.5 items-stretch w-full">
+              {/* Day of Week Labels matching grid rows */}
+              <div className={`w-6 sm:w-7 grid grid-rows-7 gap-[2px] sm:gap-[3px] text-[9px] font-mono ${theme.dayText} select-none shrink-0 pr-1 py-[1px]`}>
+                <div />
+                <span className="flex items-center leading-none">Mon</span>
+                <div />
+                <span className="flex items-center leading-none">Wed</span>
+                <div />
+                <span className="flex items-center leading-none">Fri</span>
+                <div />
+              </div>
+
+              {/* Weeks Columns - Responsive CSS Grid expanding to 100% of container */}
+              <div
+                className="w-full flex-1 grid gap-[2px] sm:gap-[3px]"
+                style={{
+                  gridTemplateColumns: `repeat(${weeks.length}, minmax(0, 1fr))`,
+                }}
+              >
+                {weeks.map((week, wIdx) => (
+                  <div key={wIdx} className="grid grid-rows-7 gap-[2px] sm:gap-[3px] w-full">
+                    {week.map((day, dIdx) => {
+                      if (!day) {
+                        return (
+                          <div
+                            key={dIdx}
+                            className={`w-full aspect-square ${theme.cellRadius} bg-transparent`}
+                          />
+                        );
+                      }
+
+                      const colorClass = getLevelClass(day.level);
+                      const isHovered = hoveredCell?.date === day.date;
+
                       return (
                         <div
                           key={dIdx}
-                          className="w-full aspect-square rounded-[2px] bg-transparent"
+                          role="button"
+                          tabIndex={0}
+                          aria-label={`${day.count} contributions on ${day.date}`}
+                          onMouseEnter={() => setHoveredCell(day)}
+                          onMouseLeave={() => setHoveredCell(null)}
+                          onClick={() => setHoveredCell(isHovered ? null : day)}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter" || e.key === " ") {
+                              e.preventDefault();
+                              setHoveredCell(isHovered ? null : day);
+                            }
+                          }}
+                          className={`w-full aspect-square ${theme.cellRadius} ${colorClass} transition-all hover:scale-125 cursor-pointer relative ${theme.focusRing} ${
+                            isHovered ? `${theme.hoverRing} scale-125 z-10` : ""
+                          }`}
                         />
                       );
-                    }
-
-                    // Level styles
-                    let colorClass =
-                      "bg-slate-100 dark:bg-[#161b22] border border-slate-200/50 dark:border-neutral-800/60";
-                    if (day.level === 1) {
-                      colorClass = "bg-[#9be9a8] dark:bg-[#0e4429]";
-                    } else if (day.level === 2) {
-                      colorClass = "bg-[#40c463] dark:bg-[#006d32]";
-                    } else if (day.level === 3) {
-                      colorClass = "bg-[#30a14e] dark:bg-[#26a641]";
-                    } else if (day.level >= 4) {
-                      colorClass = "bg-[#216e39] dark:bg-[#39d353]";
-                    }
-
-                    const isHovered = hoveredCell?.date === day.date;
-
-                    return (
-                      <div
-                        key={dIdx}
-                        role="button"
-                        tabIndex={0}
-                        aria-label={`${day.count} contributions on ${day.date}`}
-                        onMouseEnter={() => setHoveredCell(day)}
-                        onMouseLeave={() => setHoveredCell(null)}
-                        onClick={() => setHoveredCell(isHovered ? null : day)}
-                        onKeyDown={(e) => {
-                          if (e.key === "Enter" || e.key === " ") {
-                            e.preventDefault();
-                            setHoveredCell(isHovered ? null : day);
-                          }
-                        }}
-                        className={`w-full aspect-square rounded-[2px] ${colorClass} transition-all hover:scale-125 cursor-pointer relative ${
-                          isHovered ? "ring-2 ring-emerald-500 scale-125 z-10" : ""
-                        }`}
-                      />
-                    );
-                  })}
-                </div>
-              ))}
+                    })}
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </div>
       </div>
 
       {/* Footer Legend and Tooltip Display */}
-      <div className="mt-4 pt-4 border-t border-slate-100 dark:border-neutral-800/80 flex flex-col sm:flex-row items-start sm:items-center justify-between text-xs text-slate-600 dark:text-neutral-400 gap-2">
-        <div className="font-mono text-[11px] min-h-[18px]">
+      <div className={`${theme.footer} flex flex-col sm:flex-row items-start sm:items-center justify-between text-xs gap-2`}>
+        <div className="font-mono text-[11px] min-h-[18px] flex items-center gap-2">
           {hoveredCell ? (
-            <span className="text-slate-900 dark:text-white font-medium">
-              📌 {hoveredCell.count} contribution{hoveredCell.count === 1 ? "" : "s"} on{" "}
-              {new Date(hoveredCell.date).toLocaleDateString("en-US", {
-                month: "short",
-                day: "numeric",
-                year: "numeric",
-              })}
+            <span className={`${theme.activeText} inline-flex items-center gap-1.5`}>
+              {isTerminal ? (
+                <span className="text-green-700 dark:text-[#00ff00] font-bold" aria-hidden="true">
+                  &gt;
+                </span>
+              ) : (
+                <span className={theme.activeDot} aria-hidden="true" />
+              )}
+              <span>
+                {hoveredCell.count} contribution{hoveredCell.count === 1 ? "" : "s"} on{" "}
+                {new Date(hoveredCell.date).toLocaleDateString("en-US", {
+                  month: "short",
+                  day: "numeric",
+                  year: "numeric",
+                })}
+              </span>
             </span>
           ) : (
-            <span>Hover or tap any square for daily activity details</span>
+            <span>{theme.idleText}</span>
           )}
         </div>
 
         {/* Legend */}
         <div className="flex items-center gap-1.5 text-[11px] font-mono shrink-0">
           <span>Less</span>
-          <span className="w-2.5 h-2.5 rounded-[2px] bg-slate-100 dark:bg-[#161b22] border border-slate-200/50 dark:border-neutral-800" />
-          <span className="w-2.5 h-2.5 rounded-[2px] bg-[#9be9a8] dark:bg-[#0e4429]" />
-          <span className="w-2.5 h-2.5 rounded-[2px] bg-[#40c463] dark:bg-[#006d32]" />
-          <span className="w-2.5 h-2.5 rounded-[2px] bg-[#30a14e] dark:bg-[#26a641]" />
-          <span className="w-2.5 h-2.5 rounded-[2px] bg-[#216e39] dark:bg-[#39d353]" />
+          {theme.levels.map((levelClass, idx) => (
+            <span
+              key={idx}
+              className={`w-2.5 h-2.5 ${theme.cellRadius} ${levelClass}`}
+              aria-hidden="true"
+            />
+          ))}
           <span>More</span>
         </div>
       </div>

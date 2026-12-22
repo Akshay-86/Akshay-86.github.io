@@ -81,8 +81,8 @@ export default function BentoUI({ publicProjects, privateProjects, controls }) {
     <div className="min-h-screen bg-slate-100 dark:bg-black text-slate-900 dark:text-neutral-200 font-sans p-4 md:p-8 transition-colors duration-500 pb-32 max-w-full w-full">
       {/* Bento Nav */}
       <nav className="sticky top-2 z-50 max-w-6xl mx-auto mb-6">
-        <div className="bg-white/95 dark:bg-[#111]/95 backdrop-blur-xl border border-slate-200 dark:border-neutral-800 rounded-2xl px-4 md:px-6 flex items-center justify-between h-12 shadow-sm">
-          <span className="text-sm font-black tracking-tight text-slate-900 dark:text-white">
+        <div className="bg-white/95 dark:bg-[#111]/95 backdrop-blur-xl border border-slate-200 dark:border-neutral-800 rounded-2xl px-3 sm:px-4 md:px-6 flex items-center justify-between h-12 shadow-sm gap-2">
+          <span className="text-sm font-black tracking-tight text-slate-900 dark:text-white truncate min-w-0">
             {PERSONAL_INFO.name}<span className="text-blue-500">.</span>
           </span>
           <div className="hidden md:flex items-center gap-1">
@@ -96,10 +96,10 @@ export default function BentoUI({ publicProjects, privateProjects, controls }) {
               </button>
             ))}
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button
               onClick={() => setThemeMode?.(themeMode === "dark" ? "light" : "dark")}
-              className="w-8 h-8 flex items-center justify-center rounded-xl bg-slate-100 dark:bg-neutral-800 text-xs text-slate-600 dark:text-neutral-300 hover:bg-slate-200 dark:hover:bg-neutral-700 transition-colors cursor-pointer"
+              className="w-8 h-8 flex items-center justify-center rounded-xl bg-slate-100 dark:bg-neutral-800 text-xs text-slate-600 dark:text-neutral-300 hover:bg-slate-200 dark:hover:bg-neutral-700 transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-slate-400 dark:focus:ring-neutral-600"
               title="Toggle theme"
               aria-label="Toggle theme"
             >
@@ -109,19 +109,20 @@ export default function BentoUI({ publicProjects, privateProjects, controls }) {
               value={currentStyle}
               onChange={(e) => setCurrentStyle?.(e.target.value)}
               aria-label="Select theme style"
-              className="bg-slate-100 dark:bg-neutral-800 text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-neutral-400 outline-none cursor-pointer rounded-xl px-3 py-1.5 border-none hover:bg-slate-200 dark:hover:bg-neutral-700 transition-colors"
+              className="bg-slate-100 dark:bg-neutral-800 text-[10px] font-bold uppercase tracking-widest text-slate-700 dark:text-neutral-200 outline-none cursor-pointer rounded-xl px-2 sm:px-3 py-1.5 border border-transparent hover:bg-slate-200 dark:hover:bg-neutral-700 focus:ring-2 focus:ring-slate-400 dark:focus:ring-neutral-600 transition-colors"
             >
-              <option value="minimal">Minimal</option>
-              <option value="bento">Bento</option>
-              <option value="glass">Glass</option>
-              <option value="cyber">Cyber</option>
-              <option value="terminal">Terminal</option>
+              <option value="minimal" className="bg-white text-slate-900 dark:bg-neutral-900 dark:text-neutral-100">Minimal</option>
+              <option value="bento" className="bg-white text-slate-900 dark:bg-neutral-900 dark:text-neutral-100">Bento</option>
+              <option value="glass" className="bg-white text-slate-900 dark:bg-neutral-900 dark:text-neutral-100">Glass</option>
+              <option value="cyber" className="bg-white text-slate-900 dark:bg-neutral-900 dark:text-neutral-100">Cyber</option>
+              <option value="terminal" className="bg-white text-slate-900 dark:bg-neutral-900 dark:text-neutral-100">Terminal</option>
             </select>
             {/* Hamburger */}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               aria-label="Toggle mobile menu"
-              className="md:hidden w-8 h-8 flex flex-col items-center justify-center gap-1 rounded-xl bg-slate-100 dark:bg-neutral-800 hover:bg-slate-200 dark:hover:bg-neutral-700 transition-colors cursor-pointer"
+              aria-expanded={mobileMenuOpen}
+              className="md:hidden w-8 h-8 flex flex-col items-center justify-center gap-1 rounded-xl bg-slate-100 dark:bg-neutral-800 hover:bg-slate-200 dark:hover:bg-neutral-700 transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-slate-400 dark:focus:ring-neutral-600"
             >
               <span
                 className={`block w-3.5 h-0.5 bg-slate-500 dark:bg-neutral-400 transition-all ${
@@ -252,7 +253,7 @@ export default function BentoUI({ publicProjects, privateProjects, controls }) {
         {/* BENTO HEATMAP SECTION */}
         <div id="activity" className="w-full">
           <ScrollReveal animation="fade-up">
-            <GitHubHeatmap username={PERSONAL_INFO.contact.githubUsername} />
+            <GitHubHeatmap username={PERSONAL_INFO.contact.githubUsername} variant="bento" />
           </ScrollReveal>
         </div>
 
@@ -277,6 +278,7 @@ export default function BentoUI({ publicProjects, privateProjects, controls }) {
               onSearchChange={setSearchQuery}
               totalCount={allProjects.length}
               visibleCount={filteredProjects.length}
+              variant="bento"
             />
           </ScrollReveal>
 
@@ -323,11 +325,11 @@ export default function BentoUI({ publicProjects, privateProjects, controls }) {
                             download
                             target="_blank"
                             rel="noreferrer"
-                            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-sm transition-all text-xs cursor-pointer shrink-0"
+                            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-sm transition-all text-xs cursor-pointer max-w-full min-w-0"
                           >
-                            <IconDownload className="w-3.5 h-3.5" />
-                            <span>Download {project.latestRelease.hasApk ? "APK" : "Release"}</span>
-                            <span className="text-[11px] font-mono opacity-80 font-normal">
+                            <IconDownload className="w-3.5 h-3.5 shrink-0" />
+                            <span className="shrink-0">Download {project.latestRelease.hasApk ? "APK" : "Release"}</span>
+                            <span className="text-[11px] font-mono opacity-80 font-normal truncate min-w-0">
                               ({project.latestRelease.primaryAsset.sizeFormatted})
                             </span>
                           </a>
@@ -397,7 +399,7 @@ export default function BentoUI({ publicProjects, privateProjects, controls }) {
                             <IconLayers className="w-4 h-4 text-slate-400" />
                             <span>UI Previews & Screenshots ({project.previews.length})</span>
                           </h5>
-                          <div className="flex gap-3 overflow-x-auto pb-3 custom-scrollbar max-w-full [WebkitOverflowScrolling:touch] touch-pan-x overscroll-x-contain">
+                          <div className="flex gap-3 overflow-x-auto pb-3 custom-scrollbar max-w-full [-webkit-overflow-scrolling:touch] touch-pan-x overscroll-x-contain">
                             {project.previews.map((prev, pIdx) => (
                               <button
                                 key={pIdx}
@@ -541,8 +543,16 @@ export default function BentoUI({ publicProjects, privateProjects, controls }) {
         </ScrollReveal>
       </div>
 
-      <ScreenshotModal image={selectedScreenshot} onClose={() => setSelectedScreenshot(null)} />
-      <ProjectDetailModal project={selectedProject} onClose={() => setSelectedProject(null)} />
+      <ScreenshotModal
+        image={selectedScreenshot}
+        onClose={() => setSelectedScreenshot(null)}
+        variant="bento"
+      />
+      <ProjectDetailModal
+        project={selectedProject}
+        onClose={() => setSelectedProject(null)}
+        variant="bento"
+      />
     </div>
   );
 }

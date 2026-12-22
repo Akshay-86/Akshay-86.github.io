@@ -82,8 +82,8 @@ export default function MinimalUI({ publicProjects, privateProjects, controls })
     <div className="min-h-screen bg-slate-50 dark:bg-[#030712] text-slate-800 dark:text-neutral-100 font-sans selection:bg-slate-900 selection:text-white dark:selection:bg-white dark:selection:text-black pb-32 transition-colors duration-500 max-w-full w-full">
       {/* Minimal Nav */}
       <nav className="sticky top-0 z-50 bg-slate-50/80 dark:bg-[#030712]/80 backdrop-blur-xl border-b border-slate-200/50 dark:border-neutral-800/50">
-        <div className="max-w-4xl mx-auto px-6 flex items-center justify-between h-12">
-          <span className="text-sm font-black tracking-tight text-slate-900 dark:text-white">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 flex items-center justify-between h-12 gap-2">
+          <span className="text-sm font-black tracking-tight text-slate-900 dark:text-white truncate min-w-0">
             {PERSONAL_INFO.name}<span className="text-blue-500">.</span>
           </span>
           <div className="hidden md:flex items-center gap-6">
@@ -97,10 +97,10 @@ export default function MinimalUI({ publicProjects, privateProjects, controls })
               </button>
             ))}
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button
               onClick={() => setThemeMode?.(themeMode === "dark" ? "light" : "dark")}
-              className="w-8 h-8 flex items-center justify-center rounded-lg text-slate-500 dark:text-neutral-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer"
+              className="w-8 h-8 flex items-center justify-center rounded-lg text-slate-500 dark:text-neutral-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-slate-400 dark:focus:ring-neutral-500"
               title="Toggle theme"
               aria-label="Toggle theme"
             >
@@ -109,18 +109,21 @@ export default function MinimalUI({ publicProjects, privateProjects, controls })
             <select
               value={currentStyle}
               onChange={(e) => setCurrentStyle?.(e.target.value)}
-              className="bg-transparent text-[10px] uppercase tracking-widest font-semibold text-slate-500 dark:text-neutral-400 outline-none cursor-pointer border border-slate-200 dark:border-neutral-800 rounded-lg px-2.5 py-1 hover:border-slate-400 dark:hover:border-neutral-600 transition-colors"
+              aria-label="Select theme style"
+              className="bg-white dark:bg-[#0a0a0a] text-[10px] uppercase tracking-widest font-semibold text-slate-700 dark:text-neutral-200 outline-none cursor-pointer border border-slate-200 dark:border-neutral-800 rounded-lg px-2 sm:px-2.5 py-1 hover:border-slate-400 dark:hover:border-neutral-600 focus:ring-2 focus:ring-slate-400 dark:focus:ring-neutral-500 transition-colors"
             >
-              <option value="minimal">Minimal</option>
-              <option value="bento">Bento</option>
-              <option value="glass">Glass</option>
-              <option value="cyber">Cyber</option>
-              <option value="terminal">Terminal</option>
+              <option value="minimal" className="bg-white text-slate-900 dark:bg-[#0a0a0a] dark:text-neutral-100">Minimal</option>
+              <option value="bento" className="bg-white text-slate-900 dark:bg-[#0a0a0a] dark:text-neutral-100">Bento</option>
+              <option value="glass" className="bg-white text-slate-900 dark:bg-[#0a0a0a] dark:text-neutral-100">Glass</option>
+              <option value="cyber" className="bg-white text-slate-900 dark:bg-[#0a0a0a] dark:text-neutral-100">Cyber</option>
+              <option value="terminal" className="bg-white text-slate-900 dark:bg-[#0a0a0a] dark:text-neutral-100">Terminal</option>
             </select>
             {/* Hamburger */}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="md:hidden w-7 h-7 flex flex-col items-center justify-center gap-1 rounded-md hover:bg-slate-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer"
+              aria-label="Toggle mobile menu"
+              aria-expanded={mobileMenuOpen}
+              className="md:hidden w-7 h-7 flex flex-col items-center justify-center gap-1 rounded-md hover:bg-slate-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-slate-400 dark:focus:ring-neutral-500"
             >
               <span
                 className={`block w-3.5 h-0.5 bg-slate-500 dark:bg-neutral-400 transition-all ${
@@ -244,7 +247,7 @@ export default function MinimalUI({ publicProjects, privateProjects, controls })
           <h2 className="text-xs uppercase tracking-widest text-slate-400 dark:text-neutral-500 font-bold mb-8">
             Activity & Telemetry
           </h2>
-          <GitHubHeatmap username={PERSONAL_INFO.contact.githubUsername} />
+          <GitHubHeatmap username={PERSONAL_INFO.contact.githubUsername} variant="minimal" />
         </ScrollReveal>
       </section>
 
@@ -266,6 +269,7 @@ export default function MinimalUI({ publicProjects, privateProjects, controls })
             onSearchChange={setSearchQuery}
             totalCount={allProjects.length}
             visibleCount={filteredProjects.length}
+            variant="minimal"
           />
         </ScrollReveal>
 
@@ -326,7 +330,7 @@ export default function MinimalUI({ publicProjects, privateProjects, controls })
                       <h4 className="text-[11px] uppercase tracking-widest text-slate-400 dark:text-neutral-500 font-bold mb-3">
                         Interface Previews ({project.previews.length})
                       </h4>
-                      <div className="flex gap-3 overflow-x-auto pb-3 custom-scrollbar max-w-full [WebkitOverflowScrolling:touch]">
+                      <div className="flex gap-3 overflow-x-auto pb-3 custom-scrollbar max-w-full [-webkit-overflow-scrolling:touch]">
                         {project.previews.map((prev, pIdx) => (
                           <button
                             key={pIdx}
@@ -394,11 +398,11 @@ export default function MinimalUI({ publicProjects, privateProjects, controls })
                         download
                         target="_blank"
                         rel="noreferrer"
-                        className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-full transition-all inline-flex items-center gap-2 shadow-sm cursor-pointer hover:scale-[1.02] shrink-0"
+                        className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-full transition-all inline-flex items-center gap-2 shadow-sm cursor-pointer hover:scale-[1.02] max-w-full min-w-0"
                       >
-                        <IconDownload className="w-3.5 h-3.5 text-white" />
-                        <span>{project.latestRelease.hasApk ? "Download APK" : "Download Asset"}</span>
-                        <span className="opacity-80 font-mono text-[11px]">
+                        <IconDownload className="w-3.5 h-3.5 text-white shrink-0" />
+                        <span className="shrink-0">{project.latestRelease.hasApk ? "Download APK" : "Download Asset"}</span>
+                        <span className="opacity-80 font-mono text-[11px] truncate min-w-0">
                           ({project.latestRelease.primaryAsset.arch} • {project.latestRelease.primaryAsset.sizeFormatted})
                         </span>
                       </a>
@@ -568,8 +572,16 @@ export default function MinimalUI({ publicProjects, privateProjects, controls })
       </section>
 
       {/* Modals */}
-      <ScreenshotModal image={selectedScreenshot} onClose={() => setSelectedScreenshot(null)} />
-      <ProjectDetailModal project={selectedProject} onClose={() => setSelectedProject(null)} />
+      <ScreenshotModal
+        image={selectedScreenshot}
+        onClose={() => setSelectedScreenshot(null)}
+        variant="minimal"
+      />
+      <ProjectDetailModal
+        project={selectedProject}
+        onClose={() => setSelectedProject(null)}
+        variant="minimal"
+      />
     </div>
   );
 }

@@ -1,52 +1,166 @@
 "use client";
 
 import React, { useEffect } from "react";
+import { createPortal } from "react-dom";
 import { IconClose } from "./Icons";
 
-export default function ScreenshotModal({ image, onClose }) {
+const SUPPORTED_VARIANTS = new Set(["minimal", "bento", "glass", "cyber"]);
+
+function normalizeVariant(variant) {
+  return SUPPORTED_VARIANTS.has(variant) ? variant : "minimal";
+}
+
+const SCREENSHOT_STYLES = {
+  minimal: {
+    backdrop: "bg-black/65",
+    shell:
+      "font-sans rounded-lg bg-white dark:bg-[#0a0a0a] border border-slate-200 dark:border-neutral-800",
+    header:
+      "bg-white dark:bg-[#0a0a0a] border-slate-200 dark:border-neutral-800 text-slate-900 dark:text-white",
+    title: "font-sans text-xs font-semibold tracking-tight text-slate-900 dark:text-white",
+    close:
+      "rounded-md border border-slate-200 dark:border-neutral-800 text-slate-500 dark:text-neutral-400 hover:bg-slate-100 dark:hover:bg-neutral-900 hover:text-slate-900 dark:hover:text-white focus:outline-none focus:ring-1 focus:ring-slate-400",
+    body: "bg-slate-50 dark:bg-[#050505]",
+    img: "rounded-md border border-slate-200 dark:border-neutral-800",
+  },
+  bento: {
+    backdrop: "bg-black/75",
+    shell:
+      "font-sans rounded-[2rem] bg-slate-100 dark:bg-[#080808] border border-slate-200 dark:border-neutral-800 shadow-2xl",
+    header:
+      "bg-white dark:bg-[#111] border-slate-200 dark:border-neutral-800 text-slate-900 dark:text-white px-4 sm:px-6",
+    title: "font-sans text-xs sm:text-sm font-bold tracking-tight text-slate-900 dark:text-white",
+    close:
+      "rounded-xl bg-slate-100 dark:bg-neutral-800 border border-slate-200 dark:border-neutral-700 text-slate-600 dark:text-neutral-300 hover:bg-slate-200 dark:hover:bg-neutral-700 hover:text-slate-900 dark:hover:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40",
+    body: "bg-slate-100 dark:bg-[#080808] p-3 sm:p-4",
+    imgWrap:
+      "bg-white dark:bg-[#141414] border border-slate-200 dark:border-neutral-800 rounded-2xl p-2 sm:p-3 flex items-center justify-center max-w-full",
+    img: "rounded-xl",
+  },
+  glass: {
+    backdrop: "bg-slate-950/50 dark:bg-slate-950/75",
+    shell:
+      "font-sans rounded-[2.5rem] bg-white/88 dark:bg-[#0b1120]/78 backdrop-blur-2xl border border-white/80 dark:border-white/15 shadow-2xl",
+    header:
+      "bg-white/50 dark:bg-white/[0.04] border-white/70 dark:border-white/10 text-slate-900 dark:text-white px-5 sm:px-6",
+    title: "font-sans text-xs sm:text-sm font-semibold text-slate-900 dark:text-white",
+    close:
+      "rounded-full bg-white/75 dark:bg-white/10 border border-white/80 dark:border-white/15 text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-white/20 hover:text-slate-950 dark:hover:text-white focus:outline-none focus:ring-2 focus:ring-blue-400/50",
+    body: "bg-gradient-to-b from-blue-50/40 via-transparent to-indigo-50/40 dark:from-blue-950/20 dark:via-transparent dark:to-indigo-950/20",
+    img: "rounded-2xl border border-white/70 dark:border-white/15 shadow-xl",
+  },
+  cyber: {
+    backdrop: "bg-slate-950/75 dark:bg-[#02020a]/85",
+    shell:
+      "font-mono rounded-none bg-white dark:bg-[#050510] border border-cyan-500 dark:border-[#00f0ff]/55 shadow-[0_0_32px_rgba(6,182,212,0.2)] dark:shadow-[0_0_40px_rgba(0,240,255,0.16)]",
+    header:
+      "bg-cyan-50/90 dark:bg-[#070b18] border-cyan-300 dark:border-[#00f0ff]/30 text-cyan-950 dark:text-[#00f0ff]",
+    title: "font-mono text-xs font-bold uppercase tracking-wider text-cyan-950 dark:text-[#00f0ff]",
+    close:
+      "rounded-none border border-cyan-400 dark:border-[#00f0ff]/45 text-cyan-800 dark:text-[#00f0ff] hover:bg-cyan-700 dark:hover:bg-[#00f0ff] hover:text-white dark:hover:text-black focus:outline-none focus:ring-1 focus:ring-cyan-400",
+    body:
+      "bg-cyan-50/40 dark:bg-black/70 bg-[linear-gradient(to_right,rgba(6,182,212,0.06)_1px,transparent_1px),linear-gradient(to_bottom,rgba(6,182,212,0.06)_1px,transparent_1px)] dark:bg-[linear-gradient(to_right,rgba(0,240,255,0.04)_1px,transparent_1px),linear-gradient(to_bottom,rgba(0,240,255,0.04)_1px,transparent_1px)] bg-[size:2rem_2rem]",
+    img: "rounded-none border border-cyan-300 dark:border-cyan-500/35 shadow-lg",
+  },
+};
+
+export default function ScreenshotModal({ image, onClose, variant = "minimal" }) {
+  const isOpen = Boolean(image);
+  const v = normalizeVariant(variant);
+  const isCyber = v === "cyber";
+  const isBento = v === "bento";
+  const s = SCREENSHOT_STYLES[v];
+
   useEffect(() => {
+    if (!isOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) return;
     const handleKeyDown = (e) => {
       if (e.key === "Escape") onClose();
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [onClose]);
+  }, [isOpen, onClose]);
 
-  if (!image) return null;
+  if (!image || typeof document === "undefined") return null;
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-[99999] bg-black/80 backdrop-blur-md flex items-center justify-center p-2 sm:p-6 animate-in fade-in duration-200"
-      onClick={onClose}
+      className={`fixed inset-0 z-[99999] flex items-center justify-center p-2 sm:p-6 overflow-y-auto overscroll-contain backdrop-blur-md ${s.backdrop}`}
+      onClick={(e) => {
+        e.stopPropagation();
+        onClose();
+      }}
     >
       <div
-        className="relative w-full max-w-4xl max-h-[92vh] flex flex-col items-center bg-slate-900/95 border border-slate-700/80 rounded-2xl overflow-hidden shadow-2xl min-w-0"
+        role="dialog"
+        aria-modal="true"
+        aria-label={image.title || "Screenshot preview"}
+        className={`relative w-full min-w-0 max-w-4xl modal-max-h my-auto flex flex-col items-center overflow-hidden ${s.shell}`}
         onClick={(e) => e.stopPropagation()}
       >
+        {isCyber && (
+          <div className="shrink-0 h-[2px] w-full bg-gradient-to-r from-cyan-600 via-cyan-400 to-cyan-500/20 dark:from-[#00f0ff] dark:via-[#00f0ff]/70 dark:to-transparent" />
+        )}
+
         {/* Header bar */}
-        <div className="w-full flex items-center justify-between px-3 sm:px-4 py-2.5 sm:py-3 bg-slate-950/80 border-b border-slate-800 text-white min-w-0">
-          <span className="font-mono text-xs text-slate-300 font-bold truncate min-w-0 flex-1 pr-2">
-            {image.title || "Preview Screenshot"}
-          </span>
+        <div
+          className={`shrink-0 w-full flex items-center justify-between gap-2 px-3 sm:px-4 py-2.5 sm:py-3 border-b min-w-0 ${s.header}`}
+        >
+          <div className="flex items-center gap-2 min-w-0 flex-1">
+            {isCyber && (
+              <span className="w-1.5 h-1.5 bg-cyan-600 dark:bg-[#00f0ff] shrink-0" />
+            )}
+            {isBento && (
+              <span className="w-2 h-2 rounded-full bg-indigo-500 shrink-0" />
+            )}
+            <span className={`truncate min-w-0 ${s.title}`}>
+              {isCyber
+                ? `// ${image.title || "PREVIEW_BUFFER"}`
+                : image.title || "Preview Screenshot"}
+            </span>
+          </div>
           <button
+            type="button"
             onClick={onClose}
             aria-label="Close screenshot preview"
-            className="text-slate-400 hover:text-white w-7 h-7 flex items-center justify-center rounded-lg hover:bg-white/10 transition-colors shrink-0 cursor-pointer"
+            className={`w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center transition-colors shrink-0 cursor-pointer ${s.close}`}
           >
             <IconClose className="w-4 h-4" />
           </button>
         </div>
 
         {/* Image Display */}
-        <div className="p-2 sm:p-4 flex items-center justify-center max-h-[80vh] w-full max-w-full overflow-auto custom-scrollbar [WebkitOverflowScrolling:touch]">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={image.url}
-            alt={image.title || "Screenshot preview"}
-            className="max-h-[75vh] max-w-full w-auto h-auto object-contain rounded-xl shadow-lg"
-          />
+        <div
+          className={`flex-1 min-h-0 p-2 sm:p-4 flex items-center justify-center w-full max-w-full overflow-auto overscroll-contain custom-scrollbar [-webkit-overflow-scrolling:touch] ${s.body}`}
+        >
+          {isBento ? (
+            <div className={s.imgWrap}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={image.url}
+                alt={image.title || "Screenshot preview"}
+                className={`max-h-[calc(100dvh-8.5rem)] sm:max-h-[calc(100dvh-11rem)] max-w-full w-auto h-auto object-contain ${s.img}`}
+              />
+            </div>
+          ) : (
+            /* eslint-disable-next-line @next/next/no-img-element */
+            <img
+              src={image.url}
+              alt={image.title || "Screenshot preview"}
+              className={`screenshot-img-max-h max-w-full w-auto h-auto object-contain ${s.img}`}
+            />
+          )}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

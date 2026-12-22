@@ -1294,7 +1294,7 @@ STATUS: Open to high-impact systems & Android engineering opportunities`}
             <div className="text-green-600 dark:text-green-400 font-bold mb-2">
               📊 Live GitHub Contribution Telemetry:
             </div>
-            <GitHubHeatmap username={PERSONAL_INFO.contact?.githubUsername || "Akshay-86"} />
+            <GitHubHeatmap username={PERSONAL_INFO.contact?.githubUsername || "Akshay-86"} variant="terminal" />
           </div>
         );
         break;

@@ -82,14 +82,14 @@ export default function CyberUI({ publicProjects, privateProjects, controls }) {
   };
 
   return (
-    <div className="min-h-screen font-mono text-cyan-900 dark:text-cyan-400 bg-white dark:bg-[#050510] transition-colors duration-500 pb-32 relative selection:bg-cyan-500 selection:text-white max-w-full w-full">
+    <div className="min-h-screen font-mono text-cyan-900 dark:text-cyan-400 bg-white dark:bg-[#050510] transition-colors duration-500 pb-32 relative selection:bg-cyan-500 selection:text-white max-w-full w-full overflow-x-clip">
       {/* Background Grid Lines */}
       <div className="fixed inset-0 pointer-events-none opacity-20 dark:opacity-10 z-0 bg-[linear-gradient(to_right,#00f0ff_1px,transparent_1px),linear-gradient(to_bottom,#00f0ff_1px,transparent_1px)] bg-[size:4rem_4rem] transition-opacity duration-1000" />
 
       {/* Cyber Sticky Nav */}
       <nav className="sticky top-0 z-50 border-b border-cyan-300 dark:border-cyan-500/30 bg-cyan-50/90 dark:bg-[#050510]/95 backdrop-blur-xl w-full">
         <div className="max-w-6xl mx-auto px-4 md:px-8 flex items-center justify-between h-12 gap-2">
-          <div className="flex items-center gap-2 truncate">
+          <div className="flex items-center gap-2 min-w-0">
             <span className="w-2 h-2 rounded-full bg-cyan-500 dark:bg-[#00f0ff] animate-pulse shrink-0" />
             <span className="text-[11px] sm:text-xs font-bold tracking-widest uppercase text-cyan-900 dark:text-[#00f0ff] truncate">
               AKSHAY.DEV <span className="opacity-60">// SYSTEMS</span>
@@ -125,13 +125,13 @@ export default function CyberUI({ publicProjects, privateProjects, controls }) {
               value={currentStyle}
               onChange={(e) => setCurrentStyle?.(e.target.value)}
               aria-label="Select portfolio UI style"
-              className="bg-transparent text-[9px] font-bold tracking-wider sm:tracking-[0.2em] uppercase text-cyan-700 dark:text-cyan-400 outline-none cursor-pointer border border-cyan-300 dark:border-cyan-500/40 px-2 py-1.5 hover:bg-cyan-100 dark:hover:bg-[#00f0ff]/10 transition-colors focus:ring-1 focus:ring-cyan-400"
+              className="bg-cyan-50/90 dark:bg-[#050510]/95 text-[9px] font-bold tracking-wider sm:tracking-[0.2em] uppercase text-cyan-800 dark:text-cyan-300 outline-none cursor-pointer border border-cyan-300 dark:border-cyan-500/40 px-2 py-1.5 hover:bg-cyan-100 dark:hover:bg-[#00f0ff]/10 transition-colors focus:ring-1 focus:ring-cyan-400"
             >
-              <option value="minimal">MINIMAL</option>
-              <option value="bento">BENTO</option>
-              <option value="glass">GLASS</option>
-              <option value="cyber">CYBER</option>
-              <option value="terminal">TERMINAL</option>
+              <option value="minimal" className="bg-white text-cyan-900 dark:bg-[#050510] dark:text-[#00f0ff]">MINIMAL</option>
+              <option value="bento" className="bg-white text-cyan-900 dark:bg-[#050510] dark:text-[#00f0ff]">BENTO</option>
+              <option value="glass" className="bg-white text-cyan-900 dark:bg-[#050510] dark:text-[#00f0ff]">GLASS</option>
+              <option value="cyber" className="bg-white text-cyan-900 dark:bg-[#050510] dark:text-[#00f0ff]">CYBER</option>
+              <option value="terminal" className="bg-white text-cyan-900 dark:bg-[#050510] dark:text-[#00f0ff]">TERMINAL</option>
             </select>
             {/* Hamburger */}
             <button
@@ -325,7 +325,7 @@ export default function CyberUI({ publicProjects, privateProjects, controls }) {
                 // 03_GIT_ACTIVITY
               </span>
             </div>
-            <GitHubHeatmap username={PERSONAL_INFO.contact.githubUsername} />
+            <GitHubHeatmap username={PERSONAL_INFO.contact.githubUsername} variant="cyber" />
           </ScrollReveal>
         </section>
 
@@ -348,6 +348,7 @@ export default function CyberUI({ publicProjects, privateProjects, controls }) {
               onSearchChange={setSearchQuery}
               totalCount={allProjects.length}
               visibleCount={filteredProjects.length}
+              variant="cyber"
             />
           </ScrollReveal>
 
@@ -396,11 +397,11 @@ export default function CyberUI({ publicProjects, privateProjects, controls }) {
                             target="_blank"
                             rel="noopener noreferrer"
                             aria-label={`Download ${project.latestRelease.hasApk ? "APK" : "Release Asset"} for ${project.customTitle || project.name}`}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-cyan-500 hover:bg-cyan-400 dark:bg-[#00f0ff] dark:hover:bg-white text-white dark:text-black font-black text-xs uppercase tracking-wider border border-cyan-400 dark:border-[#00f0ff] shadow-[0_0_10px_rgba(0,240,255,0.25)] transition-all cursor-pointer shrink-0"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-cyan-500 hover:bg-cyan-400 dark:bg-[#00f0ff] dark:hover:bg-white text-white dark:text-black font-black text-xs uppercase tracking-wider border border-cyan-400 dark:border-[#00f0ff] shadow-[0_0_10px_rgba(0,240,255,0.25)] transition-all cursor-pointer max-w-full min-w-0"
                           >
-                            <IconDownload className="w-3.5 h-3.5" />
-                            <span>{project.latestRelease.hasApk ? "GET_APK" : "GET_ASSET"}</span>
-                            <span className="text-[10px] opacity-80 font-normal">
+                            <IconDownload className="w-3.5 h-3.5 shrink-0" />
+                            <span className="shrink-0">{project.latestRelease.hasApk ? "GET_APK" : "GET_ASSET"}</span>
+                            <span className="text-[10px] opacity-80 font-normal truncate min-w-0">
                               ({project.latestRelease.primaryAsset.sizeFormatted})
                             </span>
                           </a>
@@ -696,8 +697,16 @@ export default function CyberUI({ publicProjects, privateProjects, controls }) {
       </div>
 
       {/* Modals */}
-      <ScreenshotModal image={selectedScreenshot} onClose={() => setSelectedScreenshot(null)} />
-      <ProjectDetailModal project={selectedProject} onClose={() => setSelectedProject(null)} />
+      <ScreenshotModal
+        image={selectedScreenshot}
+        onClose={() => setSelectedScreenshot(null)}
+        variant="cyber"
+      />
+      <ProjectDetailModal
+        project={selectedProject}
+        onClose={() => setSelectedProject(null)}
+        variant="cyber"
+      />
     </div>
   );
 }

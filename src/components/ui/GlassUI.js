@@ -86,8 +86,8 @@ export default function GlassUI({ publicProjects, privateProjects, controls }) {
 
       {/* Glass Nav */}
       <nav className="sticky top-0 z-50 bg-white/70 dark:bg-[#030712]/70 backdrop-blur-2xl border-b border-white/40 dark:border-white/5">
-        <div className="max-w-7xl mx-auto px-6 flex items-center justify-between h-14">
-          <span className="text-sm font-black tracking-tight text-blue-600 dark:text-blue-400">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between h-14 gap-2">
+          <span className="text-sm font-black tracking-tight text-blue-600 dark:text-blue-400 truncate min-w-0">
             {PERSONAL_INFO.name}.
           </span>
           <div className="hidden md:flex items-center gap-1">
@@ -101,10 +101,10 @@ export default function GlassUI({ publicProjects, privateProjects, controls }) {
               </button>
             ))}
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button
               onClick={() => setThemeMode?.(themeMode === "dark" ? "light" : "dark")}
-              className="w-8 h-8 flex items-center justify-center rounded-full text-xs text-slate-600 dark:text-slate-300 bg-white/60 dark:bg-white/10 border border-white/60 dark:border-white/10 backdrop-blur-md hover:bg-white/80 dark:hover:bg-white/20 transition-all cursor-pointer"
+              className="w-8 h-8 flex items-center justify-center rounded-full text-xs text-slate-600 dark:text-slate-300 bg-white/60 dark:bg-white/10 border border-white/60 dark:border-white/10 backdrop-blur-md hover:bg-white/80 dark:hover:bg-white/20 transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-400/60"
               title="Toggle theme"
               aria-label="Toggle theme"
             >
@@ -114,19 +114,20 @@ export default function GlassUI({ publicProjects, privateProjects, controls }) {
               value={currentStyle}
               onChange={(e) => setCurrentStyle?.(e.target.value)}
               aria-label="Select theme style"
-              className="bg-white/60 dark:bg-white/10 border border-white/60 dark:border-white/10 backdrop-blur-md text-[11px] font-medium text-slate-700 dark:text-slate-300 outline-none cursor-pointer rounded-full px-3 py-1.5 hover:bg-white/80 dark:hover:bg-white/20 transition-all"
+              className="bg-white/75 dark:bg-slate-900/75 border border-white/70 dark:border-white/15 backdrop-blur-md text-[11px] font-medium text-slate-800 dark:text-slate-200 outline-none cursor-pointer rounded-full px-2.5 sm:px-3 py-1.5 hover:bg-white/90 dark:hover:bg-slate-800/80 focus:ring-2 focus:ring-blue-400/60 transition-all"
             >
-              <option value="minimal">Minimal</option>
-              <option value="bento">Bento</option>
-              <option value="glass">Glass</option>
-              <option value="cyber">Cyber</option>
-              <option value="terminal">Terminal</option>
+              <option value="minimal" className="bg-white text-slate-900 dark:bg-slate-900 dark:text-slate-100">Minimal</option>
+              <option value="bento" className="bg-white text-slate-900 dark:bg-slate-900 dark:text-slate-100">Bento</option>
+              <option value="glass" className="bg-white text-slate-900 dark:bg-slate-900 dark:text-slate-100">Glass</option>
+              <option value="cyber" className="bg-white text-slate-900 dark:bg-slate-900 dark:text-slate-100">Cyber</option>
+              <option value="terminal" className="bg-white text-slate-900 dark:bg-slate-900 dark:text-slate-100">Terminal</option>
             </select>
             {/* Hamburger */}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               aria-label="Toggle mobile menu"
-              className="md:hidden w-8 h-8 flex flex-col items-center justify-center gap-1 rounded-full bg-white/60 dark:bg-white/10 border border-white/60 dark:border-white/10 backdrop-blur-md hover:bg-white/80 dark:hover:bg-white/20 transition-all cursor-pointer"
+              aria-expanded={mobileMenuOpen}
+              className="md:hidden w-8 h-8 flex flex-col items-center justify-center gap-1 rounded-full bg-white/60 dark:bg-white/10 border border-white/60 dark:border-white/10 backdrop-blur-md hover:bg-white/80 dark:hover:bg-white/20 transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-400/60"
             >
               <span
                 className={`block w-3.5 h-0.5 bg-slate-600 dark:bg-slate-300 transition-all ${
@@ -254,7 +255,7 @@ export default function GlassUI({ publicProjects, privateProjects, controls }) {
               <span className="w-8 h-px bg-slate-400 dark:bg-slate-600" />
               <span>Live Activity & Commits</span>
             </h2>
-            <GitHubHeatmap username={PERSONAL_INFO.contact.githubUsername} />
+            <GitHubHeatmap username={PERSONAL_INFO.contact.githubUsername} variant="glass" />
           </ScrollReveal>
         </section>
 
@@ -275,6 +276,7 @@ export default function GlassUI({ publicProjects, privateProjects, controls }) {
               onSearchChange={setSearchQuery}
               totalCount={allProjects.length}
               visibleCount={filteredProjects.length}
+              variant="glass"
             />
           </ScrollReveal>
 
@@ -319,11 +321,11 @@ export default function GlassUI({ publicProjects, privateProjects, controls }) {
                           download
                           target="_blank"
                           rel="noreferrer"
-                          className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-sm transition-all text-xs cursor-pointer shrink-0"
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-full shadow-sm transition-all text-xs cursor-pointer max-w-full min-w-0"
                         >
-                          <IconDownload className="w-3.5 h-3.5" />
-                          <span>Download {project.latestRelease.hasApk ? "APK" : "Release"}</span>
-                          <span className="text-[11px] font-mono opacity-80 font-normal">
+                          <IconDownload className="w-3.5 h-3.5 shrink-0" />
+                          <span className="shrink-0">Download {project.latestRelease.hasApk ? "APK" : "Release"}</span>
+                          <span className="text-[11px] font-mono opacity-80 font-normal truncate min-w-0">
                             ({project.latestRelease.primaryAsset.sizeFormatted})
                           </span>
                         </a>
@@ -332,7 +334,7 @@ export default function GlassUI({ publicProjects, privateProjects, controls }) {
                       <button
                         type="button"
                         onClick={() => setSelectedProject(project)}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-slate-900 text-white dark:bg-white dark:text-black font-bold rounded-xl hover:opacity-90 transition-opacity cursor-pointer text-xs shrink-0"
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-slate-900 text-white dark:bg-white dark:text-black font-bold rounded-full hover:opacity-90 transition-opacity cursor-pointer text-xs shrink-0"
                       >
                         <IconLayers className="w-3.5 h-3.5" />
                         <span>Inspect</span>
@@ -343,7 +345,7 @@ export default function GlassUI({ publicProjects, privateProjects, controls }) {
                           href={project.html_url}
                           target="_blank"
                           rel="noreferrer"
-                          className="inline-flex items-center gap-1 px-3 py-2 text-xs font-semibold text-slate-500 dark:text-neutral-400 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer shrink-0"
+                          className="inline-flex items-center gap-1 px-3 py-2 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer shrink-0 rounded-full hover:bg-white/50 dark:hover:bg-white/10"
                           title="View source code on GitHub"
                         >
                           <span>Code</span>
@@ -399,7 +401,7 @@ export default function GlassUI({ publicProjects, privateProjects, controls }) {
                             <span>UI Previews & Screenshots ({project.previews.length})</span>
                           </span>
                         </div>
-                        <div className="flex gap-4 overflow-x-auto pb-3 custom-scrollbar max-w-full [WebkitOverflowScrolling:touch] touch-pan-x overscroll-x-contain">
+                        <div className="flex gap-4 overflow-x-auto pb-3 custom-scrollbar max-w-full [-webkit-overflow-scrolling:touch] touch-pan-x overscroll-x-contain">
                           {project.previews.map((prev, pIdx) => (
                             <button
                               key={pIdx}
@@ -528,8 +530,16 @@ export default function GlassUI({ publicProjects, privateProjects, controls }) {
         </section>
       </div>
 
-      <ScreenshotModal image={selectedScreenshot} onClose={() => setSelectedScreenshot(null)} />
-      <ProjectDetailModal project={selectedProject} onClose={() => setSelectedProject(null)} />
+      <ScreenshotModal
+        image={selectedScreenshot}
+        onClose={() => setSelectedScreenshot(null)}
+        variant="glass"
+      />
+      <ProjectDetailModal
+        project={selectedProject}
+        onClose={() => setSelectedProject(null)}
+        variant="glass"
+      />
     </div>
   );
 }
