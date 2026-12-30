@@ -4,7 +4,7 @@ import React, { useEffect } from "react";
 import { createPortal } from "react-dom";
 import { IconClose } from "./Icons";
 
-const SUPPORTED_VARIANTS = new Set(["minimal", "bento", "glass", "cyber"]);
+const SUPPORTED_VARIANTS = new Set(["minimal", "bento", "glass", "cyber", "material3"]);
 
 function normalizeVariant(variant) {
   return SUPPORTED_VARIANTS.has(variant) ? variant : "minimal";
@@ -62,6 +62,21 @@ const SCREENSHOT_STYLES = {
       "bg-cyan-50/40 dark:bg-black/70 bg-[linear-gradient(to_right,rgba(6,182,212,0.06)_1px,transparent_1px),linear-gradient(to_bottom,rgba(6,182,212,0.06)_1px,transparent_1px)] dark:bg-[linear-gradient(to_right,rgba(0,240,255,0.04)_1px,transparent_1px),linear-gradient(to_bottom,rgba(0,240,255,0.04)_1px,transparent_1px)] bg-[size:2rem_2rem]",
     img: "rounded-none border border-cyan-300 dark:border-cyan-500/35 shadow-lg",
   },
+  material3: {
+    backdrop: "bg-slate-950/45 dark:bg-[#0b0e14]/75",
+    shell:
+      "font-(family-name:--md-sys-typescale-plain) rounded-[28px] bg-[var(--md-sys-color-surface-container-high)] border border-[var(--md-sys-color-outline-variant)] text-[var(--md-sys-color-on-surface)]",
+    header:
+      "bg-[var(--md-sys-color-surface-container-high)] border-[var(--md-sys-color-outline-variant)] text-[var(--md-sys-color-on-surface)] px-4 sm:px-6",
+    title:
+      "text-sm sm:text-base font-bold tracking-tight text-[var(--md-sys-color-on-surface)] font-(family-name:--md-sys-typescale-brand)",
+    close:
+      "rounded-full bg-[var(--md-sys-color-secondary-container)] hover:bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-secondary-container)] hover:text-[var(--md-sys-color-on-primary)] transition-all duration-[420ms] ease-[cubic-bezier(0.38,1.21,0.22,1)] focus:outline-none focus-visible:outline-solid focus-visible:outline-[3px] focus-visible:outline-[var(--md-sys-color-primary)] focus-visible:outline-offset-2",
+    body: "bg-[var(--md-sys-color-surface-container-high)] p-3 sm:p-4",
+    imgWrap:
+      "bg-[var(--md-sys-color-surface-container)] border border-[var(--md-sys-color-outline-variant)] rounded-[22px] p-2 sm:p-3 flex items-center justify-center max-w-full",
+    img: "rounded-2xl",
+  },
 };
 
 export default function ScreenshotModal({ image, onClose, variant = "minimal" }) {
@@ -69,6 +84,7 @@ export default function ScreenshotModal({ image, onClose, variant = "minimal" })
   const v = normalizeVariant(variant);
   const isCyber = v === "cyber";
   const isBento = v === "bento";
+  const isMaterial3 = v === "material3";
   const s = SCREENSHOT_STYLES[v];
 
   useEffect(() => {
@@ -121,6 +137,9 @@ export default function ScreenshotModal({ image, onClose, variant = "minimal" })
             {isBento && (
               <span className="w-2 h-2 rounded-full bg-indigo-500 shrink-0" />
             )}
+            {isMaterial3 && (
+              <span className="w-2.5 h-2.5 rounded-full bg-[var(--md-sys-color-primary)] shrink-0" />
+            )}
             <span className={`truncate min-w-0 ${s.title}`}>
               {isCyber
                 ? `// ${image.title || "PREVIEW_BUFFER"}`
@@ -131,9 +150,14 @@ export default function ScreenshotModal({ image, onClose, variant = "minimal" })
             type="button"
             onClick={onClose}
             aria-label="Close screenshot preview"
-            className={`w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center transition-colors shrink-0 cursor-pointer ${s.close}`}
+            className={`${
+              isMaterial3
+                ? "min-w-[44px] h-11 px-3.5 sm:px-4 inline-flex items-center justify-center gap-1.5 text-xs font-semibold"
+                : "w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center"
+            } transition-colors shrink-0 cursor-pointer ${s.close}`}
           >
-            <IconClose className="w-4 h-4" />
+            <IconClose className="w-4 h-4 shrink-0" />
+            {isMaterial3 && <span>Close</span>}
           </button>
         </div>
 
@@ -141,13 +165,17 @@ export default function ScreenshotModal({ image, onClose, variant = "minimal" })
         <div
           className={`flex-1 min-h-0 p-2 sm:p-4 flex items-center justify-center w-full max-w-full overflow-auto overscroll-contain custom-scrollbar [-webkit-overflow-scrolling:touch] ${s.body}`}
         >
-          {isBento ? (
+          {isBento || isMaterial3 ? (
             <div className={s.imgWrap}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={image.url}
                 alt={image.title || "Screenshot preview"}
-                className={`max-h-[calc(100dvh-8.5rem)] sm:max-h-[calc(100dvh-11rem)] max-w-full w-auto h-auto object-contain ${s.img}`}
+                className={`${
+                  isMaterial3
+                    ? "max-h-[calc(100dvh-9.5rem)] sm:max-h-[calc(100dvh-11.5rem)]"
+                    : "max-h-[calc(100dvh-8.5rem)] sm:max-h-[calc(100dvh-11rem)]"
+                } max-w-full w-auto h-auto object-contain ${s.img}`}
               />
             </div>
           ) : (

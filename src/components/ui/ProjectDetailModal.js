@@ -3,11 +3,14 @@
 import React, { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import ScreenshotModal from "./ScreenshotModal";
+import MarkdownRenderer from "./MarkdownRenderer";
 import {
   IconDownload,
   IconExternal,
   IconAndroid,
   IconBox,
+  IconFileText,
+  IconLayers,
   IconStar,
   IconFork,
   IconClose,
@@ -15,7 +18,7 @@ import {
   IconChevronUp,
 } from "./Icons";
 
-const SUPPORTED_VARIANTS = new Set(["minimal", "bento", "glass", "cyber"]);
+const SUPPORTED_VARIANTS = new Set(["minimal", "bento", "glass", "cyber", "material3"]);
 
 function normalizeVariant(variant) {
   return SUPPORTED_VARIANTS.has(variant) ? variant : "minimal";
@@ -279,6 +282,111 @@ const MODAL_STYLES = {
     closeFooterBtn:
       "px-4 sm:px-5 py-2 rounded-none text-[11px] sm:text-xs font-black uppercase tracking-wider bg-transparent border border-cyan-500 dark:border-[#00f0ff]/60 text-cyan-900 dark:text-[#00f0ff] hover:bg-cyan-700 dark:hover:bg-[#00f0ff] hover:text-white dark:hover:text-black focus:outline-none focus:ring-1 focus:ring-cyan-400",
   },
+  material3: {
+    backdrop: "bg-slate-950/45 dark:bg-[#0b0e14]/75",
+    shell:
+      "font-(family-name:--md-sys-typescale-plain) rounded-[28px] sm:rounded-[32px] bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface)] border border-[var(--md-sys-color-outline-variant)]",
+    header:
+      "p-5 sm:p-8 border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-high)]",
+    title:
+      "text-xl sm:text-3xl font-bold tracking-tight text-[var(--md-sys-color-on-surface)] font-(family-name:--md-sys-typescale-brand)",
+    versionPill:
+      "px-3 py-1 text-[11px] sm:text-xs font-medium m3-tabular tabular-nums rounded-full bg-[var(--md-sys-color-tertiary-container)] text-[var(--md-sys-color-on-tertiary-container)]",
+    badgePill:
+      "px-3 py-1 text-[11px] sm:text-xs font-medium rounded-full bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]",
+    metaRow: "text-xs text-[var(--md-sys-color-on-surface-variant)] m3-tabular tabular-nums",
+    langDot: "rounded-full bg-[var(--md-sys-color-primary)]",
+    starIcon: "text-[var(--md-sys-color-primary)]",
+    forkIcon: "text-[var(--md-sys-color-on-surface-variant)]",
+    forkPill:
+      "rounded-full bg-[var(--md-sys-color-surface-container)] text-[var(--md-sys-color-on-surface-variant)] border border-[var(--md-sys-color-outline-variant)]",
+    closeHeaderBtn:
+      "w-11 h-11 min-w-[44px] min-h-[44px] m3-morph-squircle m3-state-layer bg-[var(--md-sys-color-surface-container)] hover:bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-secondary-container)] border border-[var(--md-sys-color-outline-variant)] focus:outline-none focus-visible:outline-solid focus-visible:outline-[3px] focus-visible:outline-[var(--md-sys-color-primary)] focus-visible:outline-offset-2",
+    body: "bg-[var(--md-sys-color-surface-container-high)] p-4 sm:p-7 space-y-4 sm:space-y-5",
+    tile:
+      "p-4 sm:p-5 rounded-[24px] bg-[var(--md-sys-color-surface-container)] border border-[var(--md-sys-color-outline-variant)]/70 min-w-0 max-w-full overflow-hidden",
+    sectionHeading:
+      "m3-label-small text-[11px] uppercase font-semibold tracking-wider text-[var(--md-sys-color-on-surface-variant)] flex items-center gap-2",
+    downloadWrap:
+      "p-4 sm:p-5 rounded-[24px] bg-[var(--md-sys-color-surface-container-low)] border border-[var(--md-sys-color-outline-variant)] overflow-hidden max-w-full min-w-0",
+    downloadIcon: "text-[var(--md-sys-color-primary)]",
+    downloadTitle:
+      "text-sm sm:text-base font-bold tracking-tight text-[var(--md-sys-color-on-surface)] font-(family-name:--md-sys-typescale-brand)",
+    downloadVersion:
+      "px-3 py-0.5 text-xs font-medium m3-tabular tabular-nums text-[var(--md-sys-color-on-primary-container)] bg-[var(--md-sys-color-primary-container)] rounded-full",
+    downloadMeta: "text-xs text-[var(--md-sys-color-on-surface-variant)] m3-tabular tabular-nums",
+    downloadSizeText: "text-[var(--md-sys-color-on-surface)] font-semibold m3-tabular tabular-nums",
+    primaryBtn:
+      "min-h-[44px] py-2.5 sm:py-3 px-5 m3-morph-squircle m3-state-layer bg-[var(--md-sys-color-primary)] hover:opacity-95 text-[var(--md-sys-color-on-primary)] text-xs sm:text-sm font-semibold focus:outline-none focus-visible:outline-solid focus-visible:outline-[3px] focus-visible:outline-[var(--md-sys-color-primary)] focus-visible:outline-offset-2",
+    primaryBtnBadge:
+      "rounded-full bg-[var(--md-sys-color-on-primary)]/15 text-[var(--md-sys-color-on-primary)] m3-tabular tabular-nums",
+    archBtn:
+      "min-h-[44px] border-transparent font-semibold focus:outline-none focus-visible:outline-solid focus-visible:outline-[3px] focus-visible:outline-[var(--md-sys-color-primary)] focus-visible:outline-offset-2",
+    archBtnIdle:
+      "m3-morph-squircle m3-state-layer bg-[var(--md-sys-color-secondary-container)] hover:bg-[var(--md-sys-color-tertiary-container)] text-[var(--md-sys-color-on-secondary-container)] hover:text-[var(--md-sys-color-on-tertiary-container)]",
+    archBtnActive:
+      "m3-morph-squircle bg-[var(--md-sys-color-tertiary-container)] text-[var(--md-sys-color-on-tertiary-container)]",
+    archDivider: "border-[var(--md-sys-color-outline-variant)]",
+    archHeading: "m3-label-small text-[11px] text-[var(--md-sys-color-on-surface-variant)]",
+    archCard:
+      "min-h-[44px] rounded-2xl bg-[var(--md-sys-color-surface-container)] hover:bg-[var(--md-sys-color-secondary-container)] border-[var(--md-sys-color-outline-variant)] hover:border-transparent transition-all duration-[220ms] ease-[cubic-bezier(0.2,0,0,1)] focus:outline-none focus-visible:outline-solid focus-visible:outline-[3px] focus-visible:outline-[var(--md-sys-color-primary)] focus-visible:outline-offset-2",
+    archCardTitle:
+      "text-[var(--md-sys-color-on-surface)] group-hover:text-[var(--md-sys-color-on-secondary-container)]",
+    archCardFile:
+      "text-[var(--md-sys-color-on-surface-variant)] group-hover:text-[var(--md-sys-color-on-secondary-container)]/80",
+    archCardSize:
+      "text-[var(--md-sys-color-on-surface)] group-hover:text-[var(--md-sys-color-on-secondary-container)] m3-tabular tabular-nums",
+    archCardIcon:
+      "text-[var(--md-sys-color-primary)] group-hover:text-[var(--md-sys-color-on-secondary-container)]",
+    prose: "text-sm sm:text-base text-[var(--md-sys-color-on-surface-variant)] font-normal",
+    chip:
+      "px-3.5 py-1.5 rounded-full text-xs font-medium bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)] border-transparent",
+    previewHint: "text-[11px] text-[var(--md-sys-color-on-surface-variant)]",
+    previewCard:
+      "rounded-[20px] border-[var(--md-sys-color-outline-variant)] hover:border-[var(--md-sys-color-primary)] bg-[var(--md-sys-color-surface-container-low)] duration-[420ms] ease-[cubic-bezier(0.38,1.21,0.22,1)] hover:scale-[1.03] focus:outline-none focus-visible:outline-solid focus-visible:outline-[3px] focus-visible:outline-[var(--md-sys-color-primary)] focus-visible:outline-offset-2",
+    previewLabel:
+      "p-2 bg-gradient-to-t from-slate-950/80 via-slate-950/35 to-transparent text-[10px] text-white font-medium",
+    notes:
+      "rounded-2xl bg-[var(--md-sys-color-surface-container-low)] border-[var(--md-sys-color-outline-variant)] text-[var(--md-sys-color-on-surface-variant)]",
+    commitRow:
+      "p-3 rounded-2xl bg-[var(--md-sys-color-surface-container-low)] border border-[var(--md-sys-color-outline-variant)]/70",
+    commitSha: "text-[var(--md-sys-color-primary)] m3-tabular tabular-nums",
+    commitMsg: "text-[var(--md-sys-color-on-surface)]",
+    commitDate: "text-[var(--md-sys-color-on-surface-variant)] m3-tabular tabular-nums",
+    footer: "border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container)]",
+    sourceLink:
+      "min-h-[44px] px-4 py-2 m3-morph-squircle m3-state-layer text-xs sm:text-sm font-semibold text-[var(--md-sys-color-primary)] hover:bg-[var(--md-sys-color-primary-container)] hover:text-[var(--md-sys-color-on-primary-container)] focus:outline-none focus-visible:outline-solid focus-visible:outline-[3px] focus-visible:outline-[var(--md-sys-color-primary)] focus-visible:outline-offset-2",
+    closeFooterBtn:
+      "min-h-[44px] px-6 py-2 m3-morph-squircle m3-state-layer text-xs sm:text-sm font-semibold bg-[var(--md-sys-color-secondary-container)] hover:bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-secondary-container)] hover:text-[var(--md-sys-color-on-primary)] focus:outline-none focus-visible:outline-solid focus-visible:outline-[3px] focus-visible:outline-[var(--md-sys-color-primary)] focus-visible:outline-offset-2",
+  },
+};
+
+const TAB_BAR_STYLES = {
+  minimal: {
+    wrap: "inline-flex items-center gap-1 p-1 rounded-lg bg-slate-100 dark:bg-neutral-900 border border-slate-200 dark:border-neutral-800",
+    idle: "px-3 py-1.5 rounded-md text-xs font-medium text-slate-600 dark:text-neutral-400 hover:text-slate-950 dark:hover:text-white transition-colors",
+    active: "px-3 py-1.5 rounded-md text-xs font-semibold bg-white dark:bg-[#0a0a0a] text-slate-950 dark:text-white shadow-xs border border-slate-200 dark:border-neutral-700",
+  },
+  bento: {
+    wrap: "inline-flex items-center gap-1.5 p-1.5 rounded-2xl bg-slate-200/75 dark:bg-[#1a1a1a] border border-slate-200 dark:border-neutral-800",
+    idle: "px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 dark:text-neutral-400 hover:text-slate-950 dark:hover:text-white transition-colors",
+    active: "px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white dark:bg-[#111] text-indigo-600 dark:text-indigo-400 shadow-xs",
+  },
+  glass: {
+    wrap: "inline-flex items-center gap-1.5 p-1 rounded-full bg-white/50 dark:bg-white/[0.06] border border-white/75 dark:border-white/15 backdrop-blur-md",
+    idle: "px-3.5 py-1.5 rounded-full text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white transition-colors",
+    active: "px-3.5 py-1.5 rounded-full text-xs font-semibold bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-sm",
+  },
+  cyber: {
+    wrap: "inline-flex items-center gap-1 p-1 rounded-none bg-cyan-50/70 dark:bg-black/70 border border-cyan-400 dark:border-[#00f0ff]/40",
+    idle: "px-3 py-1.5 rounded-none text-[11px] font-mono font-bold uppercase tracking-wider text-cyan-800 dark:text-cyan-400 hover:text-cyan-950 dark:hover:text-[#00f0ff] transition-colors",
+    active: "px-3 py-1.5 rounded-none text-[11px] font-mono font-black uppercase tracking-wider bg-cyan-700 dark:bg-[#00f0ff] text-white dark:text-black",
+  },
+  material3: {
+    wrap: "m3-connected-group p-1 rounded-full bg-[var(--md-sys-color-surface-container)] border border-[var(--md-sys-color-outline-variant)]",
+    idle: "m3-connected-item min-h-[38px] px-4 py-1.5 text-xs font-semibold text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)] hover:bg-[var(--md-sys-color-surface-container-high)]",
+    active: "m3-connected-item min-h-[38px] px-4 py-1.5 text-xs font-semibold bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)]",
+  },
 };
 
 export default function ProjectDetailModal({ project, onClose, variant = "minimal" }) {
@@ -286,11 +394,13 @@ export default function ProjectDetailModal({ project, onClose, variant = "minima
   const [trackedProjectKey, setTrackedProjectKey] = useState(projectKey);
   const [selectedScreenshot, setSelectedScreenshot] = useState(null);
   const [showAllAssets, setShowAllAssets] = useState(false);
+  const [activeTab, setActiveTab] = useState("specs");
 
   if (projectKey !== trackedProjectKey) {
     setTrackedProjectKey(projectKey);
     setSelectedScreenshot(null);
     setShowAllAssets(false);
+    setActiveTab("specs");
   }
 
   const isOpen = Boolean(project);
@@ -299,6 +409,7 @@ export default function ProjectDetailModal({ project, onClose, variant = "minima
   const isBento = v === "bento";
   const isGlass = v === "glass";
   const isMinimal = v === "minimal";
+  const isMaterial3 = v === "material3";
   const s = MODAL_STYLES[v];
 
   useEffect(() => {
@@ -334,17 +445,21 @@ export default function ProjectDetailModal({ project, onClose, variant = "minima
   const previews = project.previews || [];
   const commits = project.recentCommits || [];
   const hasTechStack = Boolean(project.techStack && project.techStack.length > 0);
+  const hasReadme = Boolean(project.readme && project.readme.trim().length > 0);
+  const tabStyles = TAB_BAR_STYLES[v] || TAB_BAR_STYLES.minimal;
+  const currentTab = hasReadme ? activeTab : "specs";
 
   const renderSectionHeading = (label) => (
     <h3 className={`${s.sectionHeading} ${isBento || isCyber ? "mb-2.5" : "mb-3"}`}>
       {isGlass && <span className="w-4 h-px bg-slate-400 dark:bg-slate-500 shrink-0" />}
       {isBento && <span className="w-1.5 h-1.5 rounded-full bg-indigo-500 shrink-0" />}
+      {isMaterial3 && <span className="w-2 h-2 rounded-full bg-[var(--md-sys-color-primary)] shrink-0" />}
       <span>{label}</span>
     </h3>
   );
 
   const overviewSection = (
-    <div className={isBento || isGlass ? `${s.tile} ${isBento ? "flex-1" : ""}` : isMinimal ? (primaryAsset ? s.sectionWrap : "") : ""}>
+    <div className={isBento || isGlass || isMaterial3 ? `${s.tile} ${isBento ? "flex-1" : ""}` : isMinimal ? (primaryAsset ? s.sectionWrap : "") : ""}>
       {renderSectionHeading(isCyber ? "// ARCHITECTURE_OVERVIEW" : "Architecture & Overview")}
       <p className={`leading-relaxed break-words ${s.prose}`}>
         {project.summary || project.description || "An exploration of robust software engineering and system design."}
@@ -353,7 +468,7 @@ export default function ProjectDetailModal({ project, onClose, variant = "minima
   );
 
   const techStackSection = hasTechStack ? (
-    <div className={isBento || isGlass ? `${s.tile} ${isBento ? "flex-1" : ""}` : isMinimal ? s.sectionWrap : ""}>
+    <div className={isBento || isGlass || isMaterial3 ? `${s.tile} ${isBento ? "flex-1" : ""}` : isMinimal ? s.sectionWrap : ""}>
       {renderSectionHeading(isCyber ? "// TECH_STACK" : "Technologies & Standards")}
       <div className="flex flex-wrap gap-2">
         {project.techStack.map((tech, tIdx) => (
@@ -395,6 +510,11 @@ export default function ProjectDetailModal({ project, onClose, variant = "minima
                 Project Brief
               </p>
             )}
+            {isMaterial3 && (
+              <p className="m3-label-small uppercase tracking-[0.14em] text-[var(--md-sys-color-primary)] font-semibold">
+                Project Specification
+              </p>
+            )}
             <div className="flex flex-wrap items-center gap-2 min-w-0">
               <h2 className={`break-words [overflow-wrap:anywhere] min-w-0 max-w-full ${s.title}`}>
                 {project.customTitle || project.name}
@@ -430,7 +550,7 @@ export default function ProjectDetailModal({ project, onClose, variant = "minima
                 </span>
               )}
               {project.fork && (
-                <span className={`px-2 py-0.5 font-mono text-[11px] ${s.forkPill}`}>
+                <span className={`px-2 py-0.5 ${isMaterial3 ? "" : "font-mono "}text-[11px] ${s.forkPill}`}>
                   {isCyber ? "FORK" : "Fork"}
                 </span>
               )}
@@ -452,6 +572,46 @@ export default function ProjectDetailModal({ project, onClose, variant = "minima
         <div
           className={`flex-1 min-h-0 min-w-0 overflow-y-auto overflow-x-hidden overscroll-contain custom-scrollbar max-w-full ${s.body}`}
         >
+          {/* View Mode Switcher when README.md is present */}
+          {hasReadme && (
+            <div className="flex flex-wrap items-center justify-between gap-2 min-w-0">
+              <div role="tablist" aria-label="Project details view" className={tabStyles.wrap}>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={currentTab === "specs"}
+                  data-selected={currentTab === "specs"}
+                  onClick={() => setActiveTab("specs")}
+                  className={`inline-flex items-center gap-1.5 cursor-pointer ${
+                    currentTab === "specs" ? tabStyles.active : tabStyles.idle
+                  }`}
+                >
+                  <IconLayers className="w-3.5 h-3.5 shrink-0" />
+                  <span>{isCyber ? "SPECS_&_BINARIES" : "Specs & Binaries"}</span>
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={currentTab === "readme"}
+                  data-selected={currentTab === "readme"}
+                  onClick={() => setActiveTab("readme")}
+                  className={`inline-flex items-center gap-1.5 cursor-pointer ${
+                    currentTab === "readme" ? tabStyles.active : tabStyles.idle
+                  }`}
+                >
+                  <IconFileText className="w-3.5 h-3.5 shrink-0" />
+                  <span>README.md</span>
+                </button>
+              </div>
+            </div>
+          )}
+
+          {currentTab === "readme" && hasReadme ? (
+            <div className={isBento || isGlass || isMaterial3 ? s.tile : isMinimal ? "" : ""}>
+              <MarkdownRenderer content={project.readme} variant={v} />
+            </div>
+          ) : (
+          <>
           {/* Direct Release / APK Download Banner */}
           {primaryAsset && (
             <div className={s.downloadWrap}>
@@ -522,10 +682,19 @@ export default function ProjectDetailModal({ project, onClose, variant = "minima
                     <button
                       type="button"
                       onClick={() => setShowAllAssets(!showAllAssets)}
-                      className={`w-full sm:w-auto py-2.5 sm:py-3 px-4 text-xs transition-colors whitespace-nowrap text-center cursor-pointer shrink-0 inline-flex items-center justify-center gap-2 border ${s.archBtn}`}
+                      aria-expanded={showAllAssets}
+                      className={`w-full sm:w-auto py-2.5 sm:py-3 px-4 text-xs transition-colors whitespace-nowrap text-center cursor-pointer shrink-0 inline-flex items-center justify-center gap-2 border ${
+                        isMaterial3
+                          ? showAllAssets
+                            ? s.archBtnActive
+                            : s.archBtnIdle
+                          : ""
+                      } ${s.archBtn}`}
                       title="View all device architectures"
                     >
-                      <span>{isCyber ? `ARCHS (${assets.length})` : `Architectures (${assets.length})`}</span>
+                      <span className={isMaterial3 ? "m3-tabular tabular-nums" : ""}>
+                        {isCyber ? `ARCHS (${assets.length})` : `Architectures (${assets.length})`}
+                      </span>
                       {showAllAssets ? (
                         <IconChevronUp className="w-3.5 h-3.5 shrink-0" />
                       ) : (
@@ -587,12 +756,13 @@ export default function ProjectDetailModal({ project, onClose, variant = "minima
 
           {/* Screenshot Gallery - ONLY shown when previews exist */}
           {previews.length > 0 && (
-            <div className={isBento || isGlass ? s.tile : isMinimal ? s.sectionWrap : "max-w-full overflow-hidden"}>
+            <div className={isBento || isGlass || isMaterial3 ? s.tile : isMinimal ? s.sectionWrap : "max-w-full overflow-hidden"}>
               <div className="flex items-center justify-between gap-2 mb-3 min-w-0">
                 <h3 className={`truncate min-w-0 ${s.sectionHeading}`}>
                   {isGlass && <span className="w-4 h-px bg-slate-400 dark:bg-slate-500 shrink-0" />}
                   {isBento && <span className="w-1.5 h-1.5 rounded-full bg-indigo-500 shrink-0" />}
-                  <span className="truncate">
+                  {isMaterial3 && <span className="w-2 h-2 rounded-full bg-[var(--md-sys-color-primary)] shrink-0" />}
+                  <span className={`truncate ${isMaterial3 ? "m3-tabular tabular-nums" : ""}`}>
                     {isCyber
                       ? `// SCREENSHOT_BUFFERS (${previews.length})`
                       : `Application Screenshots (${previews.length})`}
@@ -631,7 +801,7 @@ export default function ProjectDetailModal({ project, onClose, variant = "minima
 
           {/* Release Notes / Body (if available) */}
           {release?.body && (
-            <div className={isBento || isGlass ? s.tile : isMinimal ? s.sectionWrap : ""}>
+            <div className={isBento || isGlass || isMaterial3 ? s.tile : isMinimal ? s.sectionWrap : ""}>
               {renderSectionHeading(isCyber ? "// RELEASE_NOTES" : "Release Notes")}
               <div
                 className={`p-4 border font-mono text-xs max-h-48 overflow-y-auto whitespace-pre-wrap break-words [overflow-wrap:anywhere] leading-relaxed custom-scrollbar ${s.notes}`}
@@ -643,7 +813,7 @@ export default function ProjectDetailModal({ project, onClose, variant = "minima
 
           {/* Recent Git Commits Timeline */}
           {commits.length > 0 && (
-            <div className={isBento || isGlass ? s.tile : isMinimal ? s.sectionWrap : ""}>
+            <div className={isBento || isGlass || isMaterial3 ? s.tile : isMinimal ? s.sectionWrap : ""}>
               {renderSectionHeading(isCyber ? "// COMMITS_TELEMETRY" : "Recent Git Commits")}
               <div className={isMinimal ? "divide-y divide-slate-100 dark:divide-neutral-900" : "space-y-2"}>
                 {commits.map((commitData, cIdx) => (
@@ -668,6 +838,8 @@ export default function ProjectDetailModal({ project, onClose, variant = "minima
                 ))}
               </div>
             </div>
+          )}
+          </>
           )}
         </div>
 

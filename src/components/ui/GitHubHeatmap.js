@@ -202,6 +202,49 @@ const HEATMAP_THEMES = {
     activeDot: null,
     idleText: "hover or tap any cell to inspect daily count",
   },
+  material3: {
+    container:
+      "bg-[var(--md-sys-color-surface-container)] border border-[var(--md-sys-color-outline-variant)] rounded-[28px] p-5 sm:p-8 font-(family-name:--md-sys-typescale-plain) text-[var(--md-sys-color-on-surface)]",
+    accentBar: null,
+    eyebrow: null,
+    headerDivider: "",
+    iconWrap: "relative w-10 h-10 flex items-center justify-center shrink-0",
+    iconClass: "w-4 h-4 text-[var(--md-sys-color-on-primary-container)] relative z-10",
+    title:
+      "text-base sm:text-lg font-bold tracking-tight text-[var(--md-sys-color-on-surface)] font-(family-name:--md-sys-typescale-brand)",
+    titleText: "GitHub Contribution Heatmap",
+    subtitle: "text-xs text-[var(--md-sys-color-on-surface-variant)] mt-0.5",
+    subtitleText: "Open-source commits, pull requests, and daily activity",
+    countPill:
+      "px-3.5 py-1.5 rounded-full text-xs font-medium m3-tabular tabular-nums whitespace-nowrap bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)] shrink-0",
+    streakPill:
+      "hidden md:inline-flex px-3.5 py-1.5 rounded-full text-xs font-medium m3-tabular tabular-nums whitespace-nowrap bg-[var(--md-sys-color-tertiary-container)] text-[var(--md-sys-color-on-tertiary-container)] shrink-0",
+    profileLink:
+      "min-h-[44px] px-3.5 py-1.5 rounded-full bg-[var(--md-sys-color-surface-container-high)] hover:bg-[var(--md-sys-color-secondary-container)] border border-[var(--md-sys-color-outline-variant)] hover:border-transparent text-xs font-medium text-[var(--md-sys-color-on-surface)] hover:text-[var(--md-sys-color-on-secondary-container)] transition-all duration-[220ms] ease-[cubic-bezier(0.2,0,0,1)] whitespace-nowrap inline-flex items-center gap-1.5 shrink-0 cursor-pointer focus:outline-none focus-visible:outline-solid focus-visible:outline-[3px] focus-visible:outline-[var(--md-sys-color-primary)] focus-visible:outline-offset-2",
+    profileIcon: "w-3.5 h-3.5 opacity-80",
+    gridWrap:
+      "bg-[var(--md-sys-color-surface-container-low)] border border-[var(--md-sys-color-outline-variant)] rounded-[22px] p-3.5 sm:p-5",
+    monthText: "text-[var(--md-sys-color-on-surface-variant)] m3-tabular tabular-nums",
+    dayText: "text-[var(--md-sys-color-on-surface-variant)] m3-tabular tabular-nums",
+    cellRadius: "rounded-[4px]",
+    cellMotion: "duration-[280ms] ease-[cubic-bezier(0.38,1.21,0.22,1)]",
+    levels: [
+      "bg-[var(--md-sys-color-surface-container-high)] border border-[var(--md-sys-color-outline-variant)]/50",
+      "bg-[var(--md-sys-color-primary)]/25 border border-[var(--md-sys-color-primary)]/20",
+      "bg-[var(--md-sys-color-primary)]/50",
+      "bg-[var(--md-sys-color-primary)]/75",
+      "bg-[var(--md-sys-color-primary)]",
+    ],
+    hoverRing:
+      "ring-2 ring-[var(--md-sys-color-primary)] ring-offset-1 ring-offset-[var(--md-sys-color-surface-container-low)]",
+    focusRing:
+      "focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--md-sys-color-surface-container-low)]",
+    footer:
+      "mt-4 pt-4 border-t border-[var(--md-sys-color-outline-variant)] text-[var(--md-sys-color-on-surface-variant)]",
+    activeText: "text-[var(--md-sys-color-on-surface)] font-semibold m3-tabular tabular-nums",
+    activeDot: "w-2 h-2 rounded-full bg-[var(--md-sys-color-primary)] shrink-0",
+    idleText: "Hover or tap any square for daily activity details",
+  },
 };
 
 export default function GitHubHeatmap({ username = "Akshay-86", variant = "minimal" }) {
@@ -211,6 +254,7 @@ export default function GitHubHeatmap({ username = "Akshay-86", variant = "minim
 
   const theme = HEATMAP_THEMES[variant] || HEATMAP_THEMES.minimal;
   const isTerminal = variant === "terminal";
+  const isMaterial3 = variant === "material3";
 
   useEffect(() => {
     let isMounted = true;
@@ -344,6 +388,18 @@ export default function GitHubHeatmap({ username = "Akshay-86", variant = "minim
           )}
           <div className="flex items-center gap-2.5 min-w-0">
             <div className={theme.iconWrap}>
+              {isMaterial3 && (
+                <svg
+                  viewBox="0 0 40 40"
+                  aria-hidden="true"
+                  className="absolute inset-0 w-full h-full text-[var(--md-sys-color-primary-container)]"
+                >
+                  <path
+                    fill="currentColor"
+                    d="M34.0 14.2 Q40.0 20.0 34.0 25.8 Q34.1 34.1 25.8 34.0 Q20.0 40.0 14.2 34.0 Q5.9 34.1 6.0 25.8 Q0.0 20.0 6.0 14.2 Q5.9 5.9 14.2 6.0 Q20.0 0.0 25.8 6.0 Q34.1 5.9 34.0 14.2 Z"
+                  />
+                </svg>
+              )}
               {isTerminal ? (
                 <IconTerminal className={theme.iconClass} />
               ) : (
@@ -386,11 +442,11 @@ export default function GitHubHeatmap({ username = "Akshay-86", variant = "minim
             {/* Month Labels aligned dynamically by percentage matching the grid columns */}
             <div className="flex w-full mb-2 h-4 select-none">
               <div className="w-6 sm:w-7 shrink-0" />
-              <div className={`relative flex-1 w-full h-full text-[11px] font-mono ${theme.monthText}`}>
+              <div className={`relative flex-1 w-full h-full text-[11px] ${isMaterial3 ? "m3-label-small" : "font-mono"} ${theme.monthText}`}>
                 {monthLabels.map((m, idx) => (
                   <span
                     key={idx}
-                    className="absolute text-[11px] font-mono whitespace-nowrap transform -translate-x-1/2 first:translate-x-0"
+                    className={`absolute text-[11px] ${isMaterial3 ? "m3-label-small" : "font-mono"} whitespace-nowrap transform -translate-x-1/2 first:translate-x-0`}
                     style={{
                       left: `${(m.weekIndex / Math.max(weeks.length, 1)) * 100}%`,
                     }}
@@ -403,7 +459,7 @@ export default function GitHubHeatmap({ username = "Akshay-86", variant = "minim
 
             <div className="flex gap-2 sm:gap-2.5 items-stretch w-full">
               {/* Day of Week Labels matching grid rows */}
-              <div className={`w-6 sm:w-7 grid grid-rows-7 gap-[2px] sm:gap-[3px] text-[9px] font-mono ${theme.dayText} select-none shrink-0 pr-1 py-[1px]`}>
+              <div className={`w-6 sm:w-7 grid grid-rows-7 gap-[2px] sm:gap-[3px] text-[9px] ${isMaterial3 ? "font-medium" : "font-mono"} ${theme.dayText} select-none shrink-0 pr-1 py-[1px]`}>
                 <div />
                 <span className="flex items-center leading-none">Mon</span>
                 <div />
@@ -450,7 +506,7 @@ export default function GitHubHeatmap({ username = "Akshay-86", variant = "minim
                               setHoveredCell(isHovered ? null : day);
                             }
                           }}
-                          className={`w-full aspect-square ${theme.cellRadius} ${colorClass} transition-all hover:scale-125 cursor-pointer relative ${theme.focusRing} ${
+                          className={`w-full aspect-square ${theme.cellRadius} ${colorClass} transition-all ${theme.cellMotion || ""} hover:scale-125 cursor-pointer relative ${theme.focusRing} ${
                             isHovered ? `${theme.hoverRing} scale-125 z-10` : ""
                           }`}
                         />
@@ -466,7 +522,7 @@ export default function GitHubHeatmap({ username = "Akshay-86", variant = "minim
 
       {/* Footer Legend and Tooltip Display */}
       <div className={`${theme.footer} flex flex-col sm:flex-row items-start sm:items-center justify-between text-xs gap-2`}>
-        <div className="font-mono text-[11px] min-h-[18px] flex items-center gap-2">
+        <div className={`${isMaterial3 ? "text-xs m3-tabular tabular-nums" : "font-mono text-[11px]"} min-h-[18px] flex items-center gap-2`}>
           {hoveredCell ? (
             <span className={`${theme.activeText} inline-flex items-center gap-1.5`}>
               {isTerminal ? (
@@ -491,7 +547,7 @@ export default function GitHubHeatmap({ username = "Akshay-86", variant = "minim
         </div>
 
         {/* Legend */}
-        <div className="flex items-center gap-1.5 text-[11px] font-mono shrink-0">
+        <div className={`flex items-center gap-1.5 ${isMaterial3 ? "text-[11px] m3-label-small" : "text-[11px] font-mono"} shrink-0`}>
           <span>Less</span>
           {theme.levels.map((levelClass, idx) => (
             <span

@@ -80,6 +80,25 @@ const FILTER_THEMES = {
     counter:
       "px-2.5 py-1 rounded-none border border-cyan-400/80 dark:border-cyan-500/40 bg-cyan-100/75 dark:bg-cyan-950/40 text-[11px] font-mono font-bold text-cyan-950 dark:text-cyan-300 shrink-0 whitespace-nowrap",
   },
+  material3: {
+    container:
+      "w-full max-w-full bg-[var(--md-sys-color-surface-container-low)] border border-[var(--md-sys-color-outline-variant)] rounded-[24px] p-3 sm:p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3.5 font-(family-name:--md-sys-typescale-plain)",
+    accentBar: null,
+    eyebrow: null,
+    pillBase:
+      "min-h-[44px] px-4 py-2 text-xs font-medium tracking-normal inline-flex items-center justify-center gap-2 transition-all duration-[420ms] ease-[cubic-bezier(0.38,1.21,0.22,1)] cursor-pointer whitespace-nowrap shrink-0 focus:outline-none focus-visible:outline-solid focus-visible:outline-[3px] focus-visible:outline-[var(--md-sys-color-primary)] focus-visible:outline-offset-2",
+    pillActive:
+      "rounded-full bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)] border border-transparent font-semibold",
+    pillInactive:
+      "rounded-xl hover:rounded-[18px] bg-[var(--md-sys-color-surface-container)] hover:bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)] border border-[var(--md-sys-color-outline-variant)]",
+    input:
+      "w-full min-h-[44px] px-4 py-2 pl-10 pr-10 text-xs sm:text-sm rounded-full bg-[var(--md-sys-color-surface-container-highest)] border border-transparent focus:border-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-surface)] placeholder-[var(--md-sys-color-on-surface-variant)] outline-none focus-visible:outline-solid focus-visible:outline-[3px] focus-visible:outline-[var(--md-sys-color-primary)] focus-visible:outline-offset-2 transition-all duration-[220ms] ease-[cubic-bezier(0.2,0,0,1)]",
+    searchIcon: "w-4 h-4 text-[var(--md-sys-color-on-surface-variant)]",
+    clearBtn:
+      "text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)] p-1.5 rounded-full hover:bg-[var(--md-sys-color-surface-container-high)] transition-colors focus:outline-none focus-visible:outline-solid focus-visible:outline-[3px] focus-visible:outline-[var(--md-sys-color-primary)] focus-visible:outline-offset-2",
+    counter:
+      "min-h-[36px] inline-flex items-center px-3.5 py-1.5 rounded-full bg-[var(--md-sys-color-tertiary-container)] text-[var(--md-sys-color-on-tertiary-container)] text-xs font-medium m3-tabular tabular-nums shrink-0 whitespace-nowrap",
+  },
 };
 
 export default function ProjectFilterBar({
@@ -93,6 +112,7 @@ export default function ProjectFilterBar({
 }) {
   const theme = FILTER_THEMES[variant] || FILTER_THEMES.minimal;
   const isCyber = variant === "cyber";
+  const isMaterial3 = variant === "material3";
 
   return (
     <div className={`mb-8 min-w-0 ${theme.container}`}>
@@ -119,12 +139,27 @@ export default function ProjectFilterBar({
               <button
                 key={cat.id}
                 type="button"
+                aria-pressed={isActive}
                 onClick={() => onSelectCategory(cat.id)}
                 className={`${theme.pillBase} ${
                   isActive ? theme.pillActive : theme.pillInactive
                 }`}
               >
-                {cat.label}
+                {isMaterial3 && isActive && (
+                  <svg
+                    className="w-3.5 h-3.5 shrink-0"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                )}
+                <span>{cat.label}</span>
               </button>
             );
           })}
@@ -141,14 +176,14 @@ export default function ProjectFilterBar({
               className={theme.input}
             />
             <IconSearch
-              className={`${theme.searchIcon} absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none`}
+              className={`${theme.searchIcon} absolute ${isMaterial3 ? "left-3.5" : "left-2.5"} top-1/2 -translate-y-1/2 pointer-events-none`}
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => onSearchChange("")}
                 aria-label="Clear search"
-                className={`absolute right-2.5 top-1/2 -translate-y-1/2 cursor-pointer ${theme.clearBtn}`}
+                className={`absolute ${isMaterial3 ? "right-2" : "right-2.5"} top-1/2 -translate-y-1/2 cursor-pointer ${theme.clearBtn}`}
               >
                 <IconClose className="w-3.5 h-3.5" />
               </button>

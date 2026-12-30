@@ -124,13 +124,113 @@ export function formatVersionTag(rel) {
 }
 
 /**
- * Enriches a repo with release data, APK assets, universal version variable, and previews
+ * Fetches a repository's README.md from raw.githubusercontent.com,
+ * trying defaultBranch first and falling back cleanly to master.
+ */
+export async function fetchRepoReadme(
+  owner,
+  name,
+  fetchHeaders = {},
+  defaultBranch = "main"
+) {
+  if (!owner || !name) return null;
+
+  const primaryBranch = (defaultBranch || "main").trim() || "main";
+  const branches = [primaryBranch];
+  if (primaryBranch !== "master") {
+    branches.push("master");
+  }
+
+  for (const branch of branches) {
+    try {
+      const res = await fetch(
+        `https://raw.githubusercontent.com/${encodeURIComponent(owner)}/${encodeURIComponent(name)}/${encodeURIComponent(branch)}/README.md`,
+        { headers: fetchHeaders, next: { revalidate: 3600 } }
+      );
+      if (res.ok) {
+        const text = await res.text();
+        if (text && text.trim().length > 0) {
+          return text;
+        }
+      }
+      // Only fall back to master if the primary branch returned 404
+      if (res.status !== 404) {
+        break;
+      }
+    } catch {
+      // Network/API error: abort fallback retries cleanly
+      break;
+    }
+  }
+
+  return null;
+}
+
+/**
+ * Synthesizes a clean Markdown overview from verified repo metadata
+ * when no live README or curated defaultReadme is available.
+ */
+export function synthesizeFallbackReadme({
+  name,
+  owner = "Akshay-86",
+  customTitle,
+  summary,
+  techStack = [],
+  latestRelease = null,
+} = {}) {
+  const title = (customTitle || name || "").trim();
+  const cleanSummary = (summary || "").trim();
+  const stackList = Array.isArray(techStack) ? techStack.filter(Boolean) : [];
+
+  if (!title || (!cleanSummary && stackList.length === 0)) {
+    return null;
+  }
+
+  const lines = [`# ${title}`, ""];
+
+  if (cleanSummary) {
+    lines.push(`> ${cleanSummary}`, "");
+  }
+
+  if (stackList.length > 0) {
+    lines.push("## Tech Stack", "");
+    for (const tech of stackList) {
+      lines.push(`- \`${tech}\``);
+    }
+    lines.push("");
+  }
+
+  if (latestRelease?.version) {
+    lines.push("## Latest Release", "");
+    lines.push(`- Version: \`${latestRelease.version}\``);
+    if (latestRelease.primaryAsset?.name) {
+      const sizePart = latestRelease.primaryAsset.sizeFormatted
+        ? ` (${latestRelease.primaryAsset.sizeFormatted})`
+        : "";
+      lines.push(`- Primary Asset: \`${latestRelease.primaryAsset.name}\`${sizePart}`);
+    }
+    lines.push("");
+  }
+
+  if (name) {
+    lines.push(
+      `Repository: [${owner}/${name}](https://github.com/${owner}/${name})`
+    );
+  }
+
+  return lines.join("\n").trim();
+}
+
+/**
+ * Enriches a repo with release data, APK assets, universal version variable, previews, and README
  */
 export async function fetchReleaseAndPreviews(repo, fetchHeaders = {}) {
   const owner = repo.owner?.login || "Akshay-86";
   const name = repo.name;
+  const defaultBranch = repo.default_branch || "main";
   let releaseData = null;
   let previews = null;
+  let readme = null;
 
   // 1. Fetch releases (fetching list of 5 to properly capture prereleases like Pre_Builds and tags like latest)
   try {
@@ -223,10 +323,14 @@ export async function fetchReleaseAndPreviews(repo, fetchHeaders = {}) {
     // Silently ignore repos without previews
   }
 
+  // 3. Fetch README.md
+  readme = await fetchRepoReadme(owner, name, fetchHeaders, defaultBranch);
+
   return {
     latestRelease: releaseData,
     version: releaseData?.version || null,
     previews,
+    readme,
   };
 }
 
@@ -252,6 +356,17 @@ export function createFallbackProjects(overrides = {}, username = "Akshay-86") {
             (meta.defaultRelease.primaryAsset ? [meta.defaultRelease.primaryAsset] : []),
         }
       : null;
+
+    const readme =
+      meta.defaultReadme ||
+      synthesizeFallbackReadme({
+        name,
+        owner: username,
+        customTitle: meta.customTitle || name,
+        summary: meta.summary || "",
+        techStack: meta.techStack || [],
+        latestRelease: defaultRel,
+      });
 
     return {
       id: meta.id || index + 1000,
@@ -279,6 +394,7 @@ export function createFallbackProjects(overrides = {}, username = "Akshay-86") {
       latestRelease: defaultRel,
       version: defaultRel?.version || null,
       previews: null,
+      readme,
     };
   });
 }

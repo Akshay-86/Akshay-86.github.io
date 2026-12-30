@@ -1,11 +1,14 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import ScrollReveal from "../ScrollReveal";
-import ScreenshotModal from "./ScreenshotModal";
 import ProjectDetailModal from "./ProjectDetailModal";
 import ProjectFilterBar from "./ProjectFilterBar";
 import GitHubHeatmap from "./GitHubHeatmap";
+import { usePortfolioProjects } from "@/hooks/usePortfolioProjects";
+import { usePointerTracker } from "@/hooks/usePointerTracker";
+import { getProjectSlug } from "@/lib/projectHelpers";
 import {
   IconDownload,
   IconExternal,
@@ -14,569 +17,813 @@ import {
   IconMoon,
   IconFileText,
   IconLayers,
-  IconActivity,
 } from "./Icons";
 import {
   PERSONAL_INFO,
+  ABOUT_THEMED_CONTENT,
   SKILLS_DATA,
   EXPERIENCE_DATA,
   ACHIEVEMENTS_DATA,
 } from "@/data/portfolioData";
 
+const SECTION_INDEX = [
+  { id: "hero", label: "Intro", num: "01" },
+  { id: "projects", label: "Systems Index", num: "02" },
+  { id: "activity", label: "Telemetry", num: "03" },
+  { id: "experience", label: "Timeline", num: "04" },
+  { id: "achievements", label: "Milestones", num: "05" },
+  { id: "contact", label: "Contact", num: "06" },
+];
+
+const THEME_OPTIONS = [
+  { value: "minimal", label: "Minimal" },
+  { value: "material3", label: "Material 3" },
+  { value: "bento", label: "Bento" },
+  { value: "glass", label: "Glass" },
+  { value: "cyber", label: "Cyber" },
+  { value: "terminal", label: "Terminal" },
+];
+
+function MinimalArchiveRow({ project, index, onInspect }) {
+  const rowRef = useRef(null);
+  usePointerTracker(rowRef);
+
+  const slug = getProjectSlug(project);
+  const primaryAsset = project.latestRelease?.primaryAsset;
+  const summaryText =
+    project.summary ||
+    project.description ||
+    "Systems and native architecture module.";
+
+  return (
+    <article
+      ref={rowRef}
+      className="group relative py-5 flex flex-col gap-3 min-w-0 -mx-2 px-2 rounded-md overflow-hidden transition-colors duration-150"
+    >
+      {/* Subtle magnetic cursor spotlight (light & dark safe, zero flashy clutter) */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-150 ease-out dark:hidden motion-reduce:hidden"
+        style={{
+          background:
+            "radial-gradient(360px circle at var(--px, 50%) var(--py, 50%), rgba(15, 23, 42, 0.045), transparent 72%)",
+        }}
+      />
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-150 ease-out hidden dark:block motion-reduce:hidden"
+        style={{
+          background:
+            "radial-gradient(360px circle at var(--px, 50%) var(--py, 50%), rgba(255, 255, 255, 0.05), transparent 72%)",
+        }}
+      />
+      {/* Crisp magnetic hairline underline sweep */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-2 bottom-0 h-px bg-slate-900/70 dark:bg-white/70 scale-x-0 group-hover:scale-x-100 group-focus-within:scale-x-100 transition-transform duration-200 ease-out motion-reduce:transition-none"
+        style={{ transformOrigin: "var(--px, 50%) 50%" }}
+      />
+
+      <div className="relative z-10 flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 min-w-0">
+        <div className="flex items-baseline gap-2.5 min-w-0">
+          <span className="font-mono text-[11px] tabular-nums text-slate-400 dark:text-neutral-500 shrink-0">
+            {String(index + 1).padStart(2, "0")}
+          </span>
+          <Link
+            href={`/projects/${slug}`}
+            className="text-base font-bold tracking-tight text-slate-950 dark:text-white group-hover:underline underline-offset-4 truncate min-w-0"
+          >
+            {project.customTitle || project.name}
+          </Link>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-mono tabular-nums text-slate-500 dark:text-neutral-400 shrink-0">
+          {project.language && <span>{project.language}</span>}
+          {project.version && (
+            <span className="text-emerald-700 dark:text-emerald-400">
+              {project.version}
+            </span>
+          )}
+          {typeof project.stargazers_count === "number" && (
+            <span>{project.stargazers_count}★</span>
+          )}
+        </div>
+      </div>
+
+      <p className="relative z-10 text-xs sm:text-sm text-slate-600 dark:text-neutral-400 line-clamp-1 leading-relaxed break-words">
+        {summaryText}
+      </p>
+
+      <div className="relative z-10 flex flex-wrap items-center gap-x-4 gap-y-2 pt-0.5 text-xs">
+        <Link
+          href={`/projects/${slug}`}
+          className="font-semibold text-slate-950 dark:text-white hover:underline underline-offset-4 inline-flex items-center gap-1"
+        >
+          <span>Case Study →</span>
+        </Link>
+
+        <button
+          type="button"
+          onClick={() => onInspect(project)}
+          className="font-medium text-slate-600 dark:text-neutral-300 hover:text-slate-950 dark:hover:text-white inline-flex items-center gap-1 cursor-pointer"
+        >
+          <IconLayers className="w-3.5 h-3.5" />
+          <span>Quick Inspect</span>
+        </button>
+
+        {primaryAsset && (
+          <a
+            href={primaryAsset.downloadUrl}
+            download
+            target="_blank"
+            rel="noreferrer"
+            title={`${primaryAsset.arch} • ${primaryAsset.sizeFormatted}`}
+            className="font-mono font-medium text-emerald-700 dark:text-emerald-400 hover:underline underline-offset-4 inline-flex items-center gap-1"
+          >
+            <IconDownload className="w-3 h-3" />
+            <span>{project.latestRelease.hasApk ? "APK" : "Asset"}</span>
+          </a>
+        )}
+
+        {project.html_url && (
+          <a
+            href={project.html_url}
+            target="_blank"
+            rel="noreferrer"
+            className="font-mono text-slate-500 dark:text-neutral-400 hover:text-slate-950 dark:hover:text-white inline-flex items-center gap-1"
+          >
+            <span>Src</span>
+            <IconExternal className="w-3 h-3" />
+          </a>
+        )}
+      </div>
+    </article>
+  );
+}
+
 export default function MinimalUI({ publicProjects, privateProjects, controls }) {
   const { themeMode, setThemeMode, currentStyle, setCurrentStyle } = controls || {};
-  const [selectedScreenshot, setSelectedScreenshot] = useState(null);
   const [selectedProject, setSelectedProject] = useState(null);
-  const [activeCategory, setActiveCategory] = useState("all");
-  const [searchQuery, setSearchQuery] = useState("");
-  const [showAll, setShowAll] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState("hero");
 
-  const allProjects = [...(publicProjects || []), ...(privateProjects || [])];
-  const sortedProjects = [...allProjects].sort((a, b) => (b.stargazers_count || 0) - (a.stargazers_count || 0));
+  const minimalAbout = ABOUT_THEMED_CONTENT.minimal;
 
-  const filteredProjects = sortedProjects.filter((p) => {
-    // 1. Category filter
-    if (activeCategory === "apk") {
-      if (!p.latestRelease?.primaryAsset && !p.latestRelease?.hasApk) return false;
-    } else if (activeCategory === "android") {
-      const isAndroid =
-        p.category === "android" ||
-        (p.language || "").toLowerCase().includes("kotlin") ||
-        (p.language || "").toLowerCase().includes("java");
-      if (!isAndroid) return false;
-    } else if (activeCategory === "systems") {
-      const isSystems =
-        p.category === "systems" ||
-        ["c", "c++", "c#", "rust", "assembly"].includes((p.language || "").toLowerCase());
-      if (!isSystems) return false;
-    } else if (activeCategory === "web") {
-      const isWeb =
-        p.category === "web" ||
-        ["javascript", "typescript", "html", "css"].includes((p.language || "").toLowerCase());
-      if (!isWeb) return false;
+  const {
+    allProjects,
+    filteredProjects,
+    visibleProjects,
+    activeCategory,
+    setActiveCategory,
+    searchQuery,
+    setSearchQuery,
+    sortBy,
+    setSortBy,
+    showAll,
+    setShowAll,
+  } = usePortfolioProjects(publicProjects, privateProjects, { limit: 6 });
+
+  useEffect(() => {
+    const ids = SECTION_INDEX.map((item) => item.id);
+    const elements = ids
+      .map((id) => document.getElementById(id))
+      .filter(Boolean);
+
+    if (elements.length === 0 || typeof IntersectionObserver === "undefined") {
+      return undefined;
     }
 
-    // 2. Search query filter
-    if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase();
-      const matchName = (p.customTitle || p.name || "").toLowerCase().includes(q);
-      const matchDesc = (p.summary || p.description || "").toLowerCase().includes(q);
-      const matchLang = (p.language || "").toLowerCase().includes(q);
-      const matchTech = (p.techStack || []).some((t) => t.toLowerCase().includes(q));
-      if (!matchName && !matchDesc && !matchLang && !matchTech) return false;
-    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.find((entry) => entry.isIntersecting);
+        if (visible?.target?.id) {
+          setActiveSection(visible.target.id);
+        }
+      },
+      { rootMargin: "-20% 0px -65% 0px", threshold: 0.05 }
+    );
 
-    return true;
-  });
+    elements.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
 
-  const visibleProjects = showAll ? filteredProjects : filteredProjects.slice(0, 6);
-
-  const NAV = ["about", "skills", "activity", "projects", "experience", "achievements", "contact"];
   const scrollTo = (id) => {
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+    setActiveSection(id);
     setMobileMenuOpen(false);
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#030712] text-slate-800 dark:text-neutral-100 font-sans selection:bg-slate-900 selection:text-white dark:selection:bg-white dark:selection:text-black pb-32 transition-colors duration-500 max-w-full w-full">
-      {/* Minimal Nav */}
-      <nav className="sticky top-0 z-50 bg-slate-50/80 dark:bg-[#030712]/80 backdrop-blur-xl border-b border-slate-200/50 dark:border-neutral-800/50">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 flex items-center justify-between h-12 gap-2">
-          <span className="text-sm font-black tracking-tight text-slate-900 dark:text-white truncate min-w-0">
-            {PERSONAL_INFO.name}<span className="text-blue-500">.</span>
-          </span>
-          <div className="hidden md:flex items-center gap-6">
-            {NAV.map((id) => (
-              <button
-                key={id}
-                onClick={() => scrollTo(id)}
-                className="text-[11px] uppercase tracking-widest font-medium text-slate-400 dark:text-neutral-500 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
-              >
-                {id}
-              </button>
-            ))}
-          </div>
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+    <div className="min-h-screen bg-slate-50 dark:bg-[#050505] text-slate-900 dark:text-neutral-100 font-sans selection:bg-slate-900 selection:text-white dark:selection:bg-white dark:selection:text-neutral-950 transition-colors duration-300 overflow-x-clip max-w-full w-full">
+      {/* Mobile / Tablet Topbar (< lg) */}
+      <header className="lg:hidden sticky top-0 z-40 bg-slate-50/95 dark:bg-[#050505]/95 backdrop-blur-md border-b border-slate-200 dark:border-neutral-800">
+        <div className="max-w-2xl mx-auto px-4 sm:px-6 h-12 flex items-center justify-between gap-2 min-w-0">
+          <button
+            type="button"
+            onClick={() => scrollTo("hero")}
+            className="text-sm font-black tracking-tight text-slate-950 dark:text-white truncate min-w-0 cursor-pointer"
+          >
+            {PERSONAL_INFO.name}
+            <span className="text-slate-400 dark:text-neutral-500 font-mono text-xs ml-1.5">
+              / {PERSONAL_INFO.handle}
+            </span>
+          </button>
+
+          <div className="flex items-center gap-1.5 shrink-0">
             <button
+              type="button"
               onClick={() => setThemeMode?.(themeMode === "dark" ? "light" : "dark")}
-              className="w-8 h-8 flex items-center justify-center rounded-lg text-slate-500 dark:text-neutral-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-slate-400 dark:focus:ring-neutral-500"
-              title="Toggle theme"
               aria-label="Toggle theme"
+              title="Toggle light or dark mode"
+              className="w-8 h-8 flex items-center justify-center rounded-md border border-slate-200 dark:border-neutral-800 text-slate-600 dark:text-neutral-300 hover:bg-slate-100 dark:hover:bg-neutral-900 transition-colors cursor-pointer"
             >
-              {themeMode === "dark" ? <IconSun className="w-4 h-4" /> : <IconMoon className="w-4 h-4" />}
+              {themeMode === "dark" ? (
+                <IconSun className="w-3.5 h-3.5" />
+              ) : (
+                <IconMoon className="w-3.5 h-3.5" />
+              )}
             </button>
+
             <select
-              value={currentStyle}
+              value={currentStyle || "minimal"}
               onChange={(e) => setCurrentStyle?.(e.target.value)}
               aria-label="Select theme style"
-              className="bg-white dark:bg-[#0a0a0a] text-[10px] uppercase tracking-widest font-semibold text-slate-700 dark:text-neutral-200 outline-none cursor-pointer border border-slate-200 dark:border-neutral-800 rounded-lg px-2 sm:px-2.5 py-1 hover:border-slate-400 dark:hover:border-neutral-600 focus:ring-2 focus:ring-slate-400 dark:focus:ring-neutral-500 transition-colors"
+              className="h-8 max-w-[108px] sm:max-w-none bg-white dark:bg-[#0a0a0a] text-[10px] uppercase tracking-widest font-semibold text-slate-800 dark:text-neutral-200 outline-none cursor-pointer border border-slate-200 dark:border-neutral-800 rounded-md px-2 hover:border-slate-400 dark:hover:border-neutral-600 transition-colors"
             >
-              <option value="minimal" className="bg-white text-slate-900 dark:bg-[#0a0a0a] dark:text-neutral-100">Minimal</option>
-              <option value="bento" className="bg-white text-slate-900 dark:bg-[#0a0a0a] dark:text-neutral-100">Bento</option>
-              <option value="glass" className="bg-white text-slate-900 dark:bg-[#0a0a0a] dark:text-neutral-100">Glass</option>
-              <option value="cyber" className="bg-white text-slate-900 dark:bg-[#0a0a0a] dark:text-neutral-100">Cyber</option>
-              <option value="terminal" className="bg-white text-slate-900 dark:bg-[#0a0a0a] dark:text-neutral-100">Terminal</option>
+              {THEME_OPTIONS.map((opt) => (
+                <option
+                  key={opt.value}
+                  value={opt.value}
+                  className="bg-white text-slate-900 dark:bg-[#0a0a0a] dark:text-neutral-100"
+                >
+                  {opt.label}
+                </option>
+              ))}
             </select>
-            {/* Hamburger */}
+
             <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              aria-label="Toggle mobile menu"
+              type="button"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              aria-label="Toggle navigation drawer"
               aria-expanded={mobileMenuOpen}
-              className="md:hidden w-7 h-7 flex flex-col items-center justify-center gap-1 rounded-md hover:bg-slate-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-slate-400 dark:focus:ring-neutral-500"
+              className="w-8 h-8 flex flex-col items-center justify-center gap-1 rounded-md border border-slate-200 dark:border-neutral-800 hover:bg-slate-100 dark:hover:bg-neutral-900 transition-colors cursor-pointer"
             >
               <span
-                className={`block w-3.5 h-0.5 bg-slate-500 dark:bg-neutral-400 transition-all ${
+                className={`block w-3.5 h-0.5 bg-slate-700 dark:bg-neutral-300 transition-transform ${
                   mobileMenuOpen ? "rotate-45 translate-y-[3px]" : ""
                 }`}
               />
               <span
-                className={`block w-3.5 h-0.5 bg-slate-500 dark:bg-neutral-400 transition-all ${
+                className={`block w-3.5 h-0.5 bg-slate-700 dark:bg-neutral-300 transition-transform ${
                   mobileMenuOpen ? "-rotate-45 -translate-y-[3px]" : ""
                 }`}
               />
             </button>
           </div>
         </div>
-        {/* Mobile dropdown */}
+
+        {/* Mobile Drawer */}
         <div
-          className={`md:hidden transition-all duration-300 overflow-hidden ${
-            mobileMenuOpen ? "max-h-96 opacity-100" : "max-h-0 opacity-0"
+          className={`transition-all duration-200 overflow-hidden ${
+            mobileMenuOpen ? "max-h-96 border-t border-slate-200 dark:border-neutral-800" : "max-h-0"
           }`}
         >
-          <div className="bg-slate-50/95 dark:bg-[#030712]/95 backdrop-blur-xl border-t border-slate-200/50 dark:border-neutral-800/50 px-6 py-3 flex flex-col gap-1">
-            {NAV.map((id) => (
+          <nav
+            aria-label="Editorial section index"
+            className="max-w-2xl mx-auto px-4 sm:px-6 py-3 flex flex-col gap-1 bg-slate-50 dark:bg-[#050505]"
+          >
+            {SECTION_INDEX.map((item) => (
               <button
-                key={id}
-                onClick={() => scrollTo(id)}
-                className="text-left py-2 text-sm font-medium uppercase tracking-widest text-slate-500 dark:text-neutral-400 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
+                key={item.id}
+                type="button"
+                onClick={() => scrollTo(item.id)}
+                className={`flex items-center justify-between py-2 px-2 rounded-md text-xs uppercase tracking-widest transition-colors cursor-pointer text-left ${
+                  activeSection === item.id
+                    ? "text-slate-950 dark:text-white font-bold bg-slate-100 dark:bg-neutral-900"
+                    : "text-slate-500 dark:text-neutral-400 hover:text-slate-900 dark:hover:text-white"
+                }`}
               >
-                {id}
+                <span>{item.label}</span>
+                <span className="font-mono text-[10px] text-slate-400 dark:text-neutral-500">
+                  {item.num}
+                </span>
               </button>
             ))}
-          </div>
+            <Link
+              href="/about"
+              onClick={() => setMobileMenuOpen(false)}
+              className="mt-1 pt-2 border-t border-slate-200 dark:border-neutral-800 py-2 px-2 text-xs font-semibold text-slate-900 dark:text-white hover:underline inline-flex items-center justify-between"
+            >
+              <span>Full Bio &amp; Manifesto</span>
+              <span>→</span>
+            </Link>
+          </nav>
         </div>
-      </nav>
+      </header>
 
-      {/* 1. Hero / Introduction */}
-      <section id="hero" className="max-w-4xl mx-auto px-6 min-h-[85vh] flex flex-col justify-center pt-16 min-w-0">
-        <ScrollReveal animation="fade-right" delay={100} className="min-w-0">
-          <h1 className="text-5xl sm:text-6xl md:text-8xl font-black tracking-tighter mb-6 leading-none text-slate-900 dark:text-white break-words">
-            {PERSONAL_INFO.name}.
-          </h1>
-        </ScrollReveal>
-        <ScrollReveal animation="fade-left" delay={200} className="min-w-0">
-          <h2 className="text-xl sm:text-2xl md:text-3xl font-light text-slate-600 dark:text-neutral-400 mb-6 break-words">
-            Native Android Developer <span className="text-slate-300 dark:text-neutral-700 mx-2">|</span> Aspiring Systems Engineer
-          </h2>
-          <p className="text-lg sm:text-xl md:text-2xl font-medium text-slate-800 dark:text-neutral-300 max-w-2xl leading-relaxed mb-12 break-words">
-            {PERSONAL_INFO.tagline}
-          </p>
-        </ScrollReveal>
-        <ScrollReveal animation="fade-up" delay={300}>
-          <div className="flex flex-wrap gap-4 items-center">
-            <button
-              className="px-7 py-3 bg-slate-900 dark:bg-white text-white dark:text-black font-semibold rounded-full shadow-sm hover:shadow transition-all inline-flex items-center gap-2 cursor-pointer text-sm"
-              onClick={() => scrollTo("projects")}
-            >
-              <span>Explore Projects</span>
-              <IconArrowRight className="w-4 h-4" />
-            </button>
-            <a
-              href={PERSONAL_INFO.contact.resumeUrl}
-              download={PERSONAL_INFO.contact.resumeFilename}
-              className="px-7 py-3 bg-white dark:bg-neutral-900 text-slate-900 dark:text-white font-semibold rounded-full border border-slate-200 dark:border-neutral-800 shadow-sm hover:bg-slate-50 dark:hover:bg-neutral-800 transition-all inline-flex items-center gap-2 cursor-pointer text-sm"
-            >
-              <IconFileText className="w-4 h-4 text-slate-500 dark:text-slate-400" />
-              <span>Resume</span>
-            </a>
-            <button
-              className="px-6 py-3 bg-transparent text-slate-600 dark:text-neutral-400 hover:text-slate-900 dark:hover:text-white font-medium transition-colors cursor-pointer text-sm"
-              onClick={() => scrollTo("contact")}
-            >
-              Contact
-            </button>
-          </div>
-        </ScrollReveal>
-      </section>
-
-      {/* 2. About */}
-      <section id="about" className="max-w-4xl mx-auto px-6 py-20 border-t border-slate-200 dark:border-neutral-800">
-        <ScrollReveal animation="fade-up">
-          <h2 className="text-xs uppercase tracking-widest text-slate-400 dark:text-neutral-500 font-bold mb-8">
-            About
-          </h2>
-          <div className="text-xl md:text-2xl font-light leading-relaxed text-slate-700 dark:text-neutral-300 space-y-6">
-            {PERSONAL_INFO.aboutParagraphs.map((para, pIdx) => (
-              <p key={pIdx}>{para}</p>
-            ))}
-          </div>
-        </ScrollReveal>
-      </section>
-
-      {/* 3. Skills */}
-      <section id="skills" className="max-w-4xl mx-auto px-6 py-20 border-t border-slate-200 dark:border-neutral-800">
-        <ScrollReveal animation="fade-up">
-          <h2 className="text-xs uppercase tracking-widest text-slate-400 dark:text-neutral-500 font-bold mb-12">
-            Technical Stack
-          </h2>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-            {SKILLS_DATA.map((skillset, i) => (
-              <div key={i} className="space-y-4">
-                <h3 className="text-sm font-bold uppercase tracking-wider text-slate-900 dark:text-white border-b border-slate-200 dark:border-neutral-800 pb-2">
-                  {skillset.category}
-                </h3>
-                <ul className="flex flex-col gap-2.5">
-                  {skillset.tools.map((tool) => (
-                    <li key={tool} className="text-slate-600 dark:text-neutral-400 flex items-center gap-2 text-xs font-mono">
-                      <span className="w-1.5 h-1.5 rounded-full bg-blue-500 block shrink-0" />
-                      {tool}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-        </ScrollReveal>
-      </section>
-
-      {/* Activity / Heatmap Section */}
-      <section id="activity" className="max-w-4xl mx-auto px-6 py-16 border-t border-slate-200 dark:border-neutral-800">
-        <ScrollReveal animation="fade-up">
-          <h2 className="text-xs uppercase tracking-widest text-slate-400 dark:text-neutral-500 font-bold mb-8">
-            Activity & Telemetry
-          </h2>
-          <GitHubHeatmap username={PERSONAL_INFO.contact.githubUsername} variant="minimal" />
-        </ScrollReveal>
-      </section>
-
-      {/* 4. Projects (Case Studies) */}
-      <section id="projects" className="max-w-4xl mx-auto px-6 pt-20 pb-12 border-t border-slate-200 dark:border-neutral-800">
-        <ScrollReveal animation="fade-up">
-          <h2 className="text-xs uppercase tracking-widest text-slate-400 dark:text-neutral-500 font-bold mb-3">
-            Featured Projects
-          </h2>
-          <p className="text-base text-slate-500 dark:text-neutral-400 mb-8">
-            Architecture deep-dives, verifiable commit streams, and direct release installations.
-          </p>
-
-          {/* Interactive Project Filter & Search Bar */}
-          <ProjectFilterBar
-            activeCategory={activeCategory}
-            onSelectCategory={setActiveCategory}
-            searchQuery={searchQuery}
-            onSearchChange={setSearchQuery}
-            totalCount={allProjects.length}
-            visibleCount={filteredProjects.length}
-            variant="minimal"
-          />
-        </ScrollReveal>
-
-        <div className="flex flex-col gap-0">
-          {visibleProjects.map((project) => (
-            <ScrollReveal key={project.id || project.name} animation="fade-up" duration={800} className="w-full max-w-full">
-              <div className="py-16 md:py-24 border-b border-slate-200 dark:border-neutral-800 last:border-0 relative overflow-hidden w-full max-w-full">
-                <div className="w-full max-w-2xl relative z-10 min-w-0">
-                  <div className="flex items-center gap-3 mb-2 min-w-0">
-                    <h3 className="text-2xl sm:text-3xl md:text-4xl font-black tracking-tight text-slate-900 dark:text-white break-words">
-                      {project.customTitle || project.name}
-                    </h3>
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-2 mb-6">
-                    {project.version && (
-                      <span className="px-2.5 py-0.5 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 text-xs font-bold rounded-full border border-emerald-200 dark:border-emerald-800/40 font-mono max-w-[200px] truncate shrink-0">
-                        {project.version}
-                      </span>
-                    )}
-                    {project.badge && (
-                      <span className="px-2.5 py-0.5 bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-400 text-xs font-semibold rounded-full border border-blue-200 dark:border-blue-800/40 max-w-[180px] truncate shrink-0">
-                        {project.badge}
-                      </span>
-                    )}
-                    {project.language && (
-                      <span className="px-2.5 py-0.5 bg-slate-100 dark:bg-neutral-800 text-slate-700 dark:text-neutral-300 text-xs font-medium rounded-full shrink-0">
-                        {project.language}
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="mt-6 md:mt-8 grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 mb-8">
-                    <div className="col-span-1 border-l-2 border-slate-200 dark:border-neutral-800 pl-4 md:border-l-0 md:border-t-2 md:pt-4 md:pl-0">
-                      <h4 className="text-[11px] uppercase tracking-widest text-slate-400 dark:text-neutral-500 font-bold mb-1">
-                        Timeline
-                      </h4>
-                      <p className="text-slate-900 dark:text-neutral-300 font-mono text-xs">
-                        {project.isLocal
-                          ? project.startTime || "Ongoing"
-                          : new Date(project.created_at || project.updated_at).toLocaleDateString()}
-                      </p>
-                    </div>
-
-                    <div className="col-span-1 md:col-span-2 border-l-2 border-slate-200 dark:border-neutral-800 pl-4 md:border-l-0 md:border-t-2 md:pt-4 md:pl-0">
-                      <h4 className="text-[11px] uppercase tracking-widest text-slate-400 dark:text-neutral-500 font-bold mb-1">
-                        Architecture
-                      </h4>
-                      <p className="text-sm sm:text-base text-slate-600 dark:text-neutral-400 leading-relaxed font-light break-words">
-                        {project.summary || project.description || "An exploration of architecture and robust engineering logic."}
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* UI Previews */}
-                  {project.previews && project.previews.length > 0 && (
-                    <div className="mb-8 max-w-full overflow-hidden">
-                      <h4 className="text-[11px] uppercase tracking-widest text-slate-400 dark:text-neutral-500 font-bold mb-3">
-                        Interface Previews ({project.previews.length})
-                      </h4>
-                      <div className="flex gap-3 overflow-x-auto pb-3 custom-scrollbar max-w-full [-webkit-overflow-scrolling:touch]">
-                        {project.previews.map((prev, pIdx) => (
-                          <button
-                            key={pIdx}
-                            type="button"
-                            onClick={() => setSelectedScreenshot(prev)}
-                            className="group relative shrink-0 w-28 sm:w-32 aspect-[9/16] rounded-xl overflow-hidden border border-slate-200 dark:border-neutral-800 shadow-sm hover:shadow-md hover:scale-105 transition-all text-left bg-slate-100 dark:bg-neutral-900 cursor-pointer"
-                          >
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img
-                              src={prev.url}
-                              alt={prev.title}
-                              className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
-                              loading="lazy"
-                            />
-                            <div className="absolute inset-x-0 bottom-0 p-1.5 bg-gradient-to-t from-black/85 via-black/40 to-transparent text-[10px] text-white font-medium truncate">
-                              {prev.title}
-                            </div>
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Major Git Implementations */}
-                  {project.recentCommits && project.recentCommits.length > 0 && (
-                    <div className="mb-8 w-full max-w-full min-w-0">
-                      <h4 className="text-[11px] uppercase tracking-widest text-slate-400 dark:text-neutral-500 font-bold mb-3">
-                        Recent Commits
-                      </h4>
-                      <div className="flex flex-col gap-2 w-full min-w-0">
-                        {project.recentCommits.slice(0, 3).map((commitData) => (
-                          <div
-                            key={commitData.sha}
-                            className="bg-white dark:bg-neutral-900/60 px-4 py-2.5 rounded-xl border border-slate-200/80 dark:border-neutral-800 flex flex-col sm:flex-row gap-2 sm:gap-3 items-start sm:items-center hover:border-slate-300 dark:hover:border-neutral-700 transition-colors w-full min-w-0"
-                          >
-                            <div className="flex items-center justify-between w-full sm:w-auto gap-2 shrink-0">
-                              <span className="text-xs font-mono text-slate-400 dark:text-neutral-500 font-semibold">
-                                {commitData.sha.substring(0, 7)}
-                              </span>
-                              {commitData.commit?.author?.date && (
-                                <span className="text-[11px] font-mono text-slate-400 dark:text-neutral-500 sm:hidden">
-                                  {new Date(commitData.commit.author.date).toLocaleDateString()}
-                                </span>
-                              )}
-                            </div>
-                            <p className="text-slate-800 dark:text-neutral-200 font-medium text-xs sm:text-sm leading-relaxed flex-1 min-w-0 break-words">
-                              {commitData.commit?.message?.split("\n")[0]}
-                            </p>
-                            {commitData.commit?.author?.date && (
-                              <span className="text-[11px] font-mono text-slate-400 dark:text-neutral-500 shrink-0 hidden sm:inline">
-                                {new Date(commitData.commit.author.date).toLocaleDateString()}
-                              </span>
-                            )}
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Actions Bar - Polished, Unified, Hierarchical */}
-                  <div className="mt-8 flex flex-wrap items-center gap-3">
-                    {project.latestRelease?.primaryAsset && (
-                      <a
-                        href={project.latestRelease.primaryAsset.downloadUrl}
-                        download
-                        target="_blank"
-                        rel="noreferrer"
-                        className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-full transition-all inline-flex items-center gap-2 shadow-sm cursor-pointer hover:scale-[1.02] max-w-full min-w-0"
-                      >
-                        <IconDownload className="w-3.5 h-3.5 text-white shrink-0" />
-                        <span className="shrink-0">{project.latestRelease.hasApk ? "Download APK" : "Download Asset"}</span>
-                        <span className="opacity-80 font-mono text-[11px] truncate min-w-0">
-                          ({project.latestRelease.primaryAsset.arch} • {project.latestRelease.primaryAsset.sizeFormatted})
-                        </span>
-                      </a>
-                    )}
-
-                    <button
-                      type="button"
-                      onClick={() => setSelectedProject(project)}
-                      className="px-4 py-2 rounded-full bg-slate-900 text-white dark:bg-white dark:text-black font-semibold text-xs hover:opacity-90 transition-opacity cursor-pointer inline-flex items-center gap-1.5 shrink-0"
-                    >
-                      <IconLayers className="w-3.5 h-3.5" />
-                      <span>Inspect Architecture</span>
-                    </button>
-
-                    {project.html_url && (
-                      <a
-                        href={project.html_url}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-xs font-semibold text-slate-500 dark:text-neutral-400 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer group inline-flex items-center gap-1 shrink-0 py-2 px-3 rounded-full hover:bg-slate-100 dark:hover:bg-neutral-800"
-                      >
-                        <span>Source Code</span>
-                        <IconExternal className="w-3 h-3 text-slate-400 group-hover:text-slate-700 dark:group-hover:text-slate-200" />
-                      </a>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </ScrollReveal>
-          ))}
-
-          {filteredProjects.length === 0 && (
-            <div className="text-slate-400 dark:text-neutral-600 font-light text-xl py-16 text-center">
-              No projects found matching the selected filter.
-            </div>
-          )}
-        </div>
-
-        {/* Show More / Show Less */}
-        {filteredProjects.length > 6 && (
-          <div className="text-center mt-16">
-            <button
-              onClick={() => setShowAll(!showAll)}
-              className="px-8 py-3 bg-slate-900 dark:bg-white text-white dark:text-black font-bold rounded-lg shadow-lg hover:shadow-xl transition-all hover:-translate-y-1 cursor-pointer"
-            >
-              {showAll ? "Show Less ↑" : `Show More (${filteredProjects.length - 6} more) ↓`}
-            </button>
-          </div>
-        )}
-      </section>
-
-      {/* 5. Experience / Learning */}
-      <section id="experience" className="max-w-4xl mx-auto px-6 py-24 border-t border-slate-200 dark:border-neutral-800">
-        <ScrollReveal animation="fade-up">
-          <h2 className="text-sm uppercase tracking-widest text-slate-400 dark:text-neutral-500 font-bold mb-16">
-            Experience & Learning
-          </h2>
-
-          <div className="flex flex-col gap-16">
-            {EXPERIENCE_DATA.map((job, idx) => (
-              <div key={idx} className="flex flex-col md:flex-row gap-4 md:gap-12 items-start group">
-                <div className="w-full md:w-1/4 shrink-0 pt-1 border-t-2 border-transparent group-hover:border-slate-300 dark:group-hover:border-neutral-600 transition-colors duration-500">
-                  <span className="text-sm font-mono text-slate-400 dark:text-neutral-500 block">
-                    {job.period}
+      {/* Editorial Publication Shell: Desktop 12-Col Split (Sticky Left Rail + Narrow Right Reader) */}
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-24 lg:py-16 lg:grid lg:grid-cols-12 lg:gap-8">
+        {/* Sticky Left Editorial Rail (Desktop) */}
+        <aside className="hidden lg:block lg:col-span-3">
+          <div className="sticky top-12 flex flex-col justify-between min-h-[calc(100vh-6rem)] border-r border-slate-200 dark:border-neutral-800 pr-6">
+            <div className="space-y-8">
+              {/* Understated Monogram & Descriptor */}
+              <div className="space-y-2 pb-6 border-b border-slate-200 dark:border-neutral-800">
+                <button
+                  type="button"
+                  onClick={() => scrollTo("hero")}
+                  className="text-left group cursor-pointer block"
+                >
+                  <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-slate-400 dark:text-neutral-500 block mb-1">
+                    INDEX / 00
                   </span>
-                </div>
-                <div className="flex-1 flex flex-col">
-                  <h3 className="text-xl md:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-                    {job.role}
-                  </h3>
-                  <span className="text-xs uppercase tracking-widest font-mono text-slate-400 dark:text-neutral-500 mt-2 mb-4">
-                    {job.company}
+                  <span className="text-xl font-black tracking-tight text-slate-950 dark:text-white group-hover:underline block">
+                    {PERSONAL_INFO.fullName}
                   </span>
-                  <p className="text-slate-500 dark:text-neutral-400 font-light leading-relaxed text-base md:text-lg">
-                    {job.desc}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </ScrollReveal>
-      </section>
-
-      {/* 6. Achievements */}
-      <section id="achievements" className="max-w-4xl mx-auto px-6 py-24 border-t border-slate-200 dark:border-neutral-800">
-        <ScrollReveal animation="fade-up">
-          <h2 className="text-sm uppercase tracking-widest text-slate-400 dark:text-neutral-500 font-bold mb-12">
-            Achievements & Recognition
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            {ACHIEVEMENTS_DATA.map((item, idx) => (
-              <div
-                key={idx}
-                className="bg-white dark:bg-neutral-900 border border-slate-200 dark:border-neutral-800 p-8 rounded-2xl hover:border-slate-400 dark:hover:border-neutral-700 transition-colors"
-              >
-                <div className="flex items-center gap-2 mb-4">
-                  <IconActivity className="w-5 h-5 text-blue-500" />
-                  <span className="text-[11px] font-mono text-blue-600 dark:text-blue-400 uppercase tracking-widest">
-                    {item.tag}
-                  </span>
-                </div>
-                <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2">
-                  {item.title}
-                </h3>
-                <p className="text-slate-500 dark:text-neutral-400 leading-relaxed text-sm">
-                  {item.desc}
+                </button>
+                <p className="text-xs leading-relaxed text-slate-600 dark:text-neutral-400">
+                  Native Android &amp; Systems Engineering. {PERSONAL_INFO.location}.
                 </p>
               </div>
-            ))}
-          </div>
-        </ScrollReveal>
-      </section>
 
-      {/* 7. Contact */}
-      <section id="contact" className="max-w-4xl mx-auto px-6 py-32 border-t border-slate-200 dark:border-neutral-800 text-center">
-        <ScrollReveal animation="fade-up">
-          <h2 className="text-5xl font-black text-slate-900 dark:text-white tracking-tighter mb-8">
-            Let's Build.
-          </h2>
-          <p className="text-xl text-slate-500 dark:text-neutral-400 max-w-xl mx-auto mb-12">
-            Looking for high-performance native Android engineering or systems work? Let's connect.
-          </p>
-          <div className="flex flex-col sm:flex-row justify-center gap-6 items-center">
-            <a
-              href={`mailto:${PERSONAL_INFO.contact.email}`}
-              className="px-8 py-4 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-full w-full sm:w-auto shadow-xl hover:shadow-2xl transition-all hover:-translate-y-1 cursor-pointer"
-            >
-              Say Hello ({PERSONAL_INFO.contact.email})
-            </a>
-            <a
-              href={PERSONAL_INFO.contact.resumeUrl}
-              download={PERSONAL_INFO.contact.resumeFilename}
-              className="px-8 py-4 bg-slate-100 dark:bg-neutral-900 text-slate-900 dark:text-white border border-slate-200 dark:border-neutral-800 font-bold rounded-full w-full sm:w-auto hover:bg-slate-200 dark:hover:bg-neutral-800 transition-all inline-flex items-center justify-center gap-2 cursor-pointer"
-            >
-              <IconFileText className="w-4 h-4 text-slate-500 dark:text-slate-400" />
-              <span>Download Resume</span>
-            </a>
-          </div>
+              {/* Clean Vertical Section Index */}
+              <nav aria-label="Editorial contents" className="space-y-1">
+                <div className="text-[10px] font-mono uppercase tracking-[0.2em] text-slate-400 dark:text-neutral-500 mb-3">
+                  Contents
+                </div>
+                {SECTION_INDEX.map((item) => {
+                  const isActive = activeSection === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => scrollTo(item.id)}
+                      className={`w-full flex items-center justify-between py-1.5 px-2 rounded-md text-xs transition-colors cursor-pointer text-left ${
+                        isActive
+                          ? "bg-slate-900 text-white dark:bg-white dark:text-neutral-950 font-semibold"
+                          : "text-slate-600 dark:text-neutral-400 hover:text-slate-950 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-neutral-900"
+                      }`}
+                    >
+                      <span>{item.label}</span>
+                      <span
+                        className={`font-mono text-[10px] tabular-nums ${
+                          isActive
+                            ? "text-slate-300 dark:text-neutral-600"
+                            : "text-slate-400 dark:text-neutral-600"
+                        }`}
+                      >
+                        {item.num}
+                      </span>
+                    </button>
+                  );
+                })}
+              </nav>
 
-          <div className="flex justify-center gap-8 mt-16 pt-8 border-t border-slate-200 dark:border-neutral-800">
-            <a
-              href={PERSONAL_INFO.contact.github}
-              target="_blank"
-              rel="noreferrer"
-              className="font-mono text-sm tracking-widest text-slate-400 dark:text-neutral-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors uppercase"
-            >
-              GitHub
-            </a>
-            <a
-              href={PERSONAL_INFO.contact.linkedin}
-              target="_blank"
-              rel="noreferrer"
-              className="font-mono text-sm tracking-widest text-slate-400 dark:text-neutral-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors uppercase"
-            >
-              LinkedIn
-            </a>
-            <a
-              href={PERSONAL_INFO.contact.instagram}
-              target="_blank"
-              rel="noreferrer"
-              className="font-mono text-sm tracking-widest text-slate-400 dark:text-neutral-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors uppercase"
-            >
-              Instagram
-            </a>
-          </div>
-        </ScrollReveal>
-      </section>
+              {/* Editorial Manifesto Link */}
+              <div className="pt-4 border-t border-slate-200 dark:border-neutral-800">
+                <Link
+                  href="/about"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-900 dark:text-neutral-100 hover:underline underline-offset-4"
+                >
+                  <span>Full Bio &amp; Manifesto →</span>
+                </Link>
+              </div>
+            </div>
 
-      {/* Modals */}
-      <ScreenshotModal
-        image={selectedScreenshot}
-        onClose={() => setSelectedScreenshot(null)}
-        variant="minimal"
-      />
+            {/* Rail Footer Controls: Mode Toggle & 6-Theme Switcher */}
+            <div className="pt-6 border-t border-slate-200 dark:border-neutral-800 space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[10px] font-mono uppercase tracking-widest text-slate-400 dark:text-neutral-500">
+                  Appearance
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setThemeMode?.(themeMode === "dark" ? "light" : "dark")}
+                  aria-label="Toggle light or dark mode"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-slate-200 dark:border-neutral-800 text-[11px] font-mono text-slate-700 dark:text-neutral-300 hover:bg-slate-100 dark:hover:bg-neutral-900 transition-colors cursor-pointer"
+                >
+                  {themeMode === "dark" ? (
+                    <>
+                      <IconSun className="w-3.5 h-3.5" />
+                      <span>Light</span>
+                    </>
+                  ) : (
+                    <>
+                      <IconMoon className="w-3.5 h-3.5" />
+                      <span>Dark</span>
+                    </>
+                  )}
+                </button>
+              </div>
+
+              <label className="block">
+                <span className="text-[10px] font-mono uppercase tracking-widest text-slate-400 dark:text-neutral-500 block mb-1.5">
+                  Interface Style
+                </span>
+                <select
+                  value={currentStyle || "minimal"}
+                  onChange={(e) => setCurrentStyle?.(e.target.value)}
+                  aria-label="Select interface theme"
+                  className="w-full h-8 bg-white dark:bg-[#0a0a0a] text-xs font-medium text-slate-800 dark:text-neutral-200 border border-slate-200 dark:border-neutral-800 rounded-md px-2.5 outline-none cursor-pointer hover:border-slate-400 dark:hover:border-neutral-600 transition-colors"
+                >
+                  {THEME_OPTIONS.map((opt) => (
+                    <option
+                      key={opt.value}
+                      value={opt.value}
+                      className="bg-white text-slate-900 dark:bg-[#0a0a0a] dark:text-neutral-100"
+                    >
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+          </div>
+        </aside>
+
+        {/* Narrow Right Editorial Column */}
+        <main className="lg:col-span-8 lg:col-start-5 max-w-2xl w-full mx-auto lg:mx-0 min-w-0">
+          {/* 01. Intro & Editorial Essay + Facts + Footnotes */}
+          <section id="hero" className="pb-16 border-b border-slate-200 dark:border-neutral-800 min-w-0 scroll-mt-16 lg:scroll-mt-8">
+            <ScrollReveal animation="fade-up" delay={50}>
+              <p className="text-[11px] font-mono uppercase tracking-[0.2em] text-slate-500 dark:text-neutral-400 mb-4">
+                01 / Editorial Monograph — {PERSONAL_INFO.handle}
+              </p>
+              <h1 className="text-4xl sm:text-5xl md:text-6xl font-black tracking-tight text-slate-950 dark:text-white leading-[1.05] mb-5 break-words">
+                {PERSONAL_INFO.name}.
+              </h1>
+              <p className="text-lg sm:text-xl font-medium text-slate-800 dark:text-neutral-200 leading-relaxed mb-6 break-words">
+                {minimalAbout.essayLead}
+              </p>
+
+              {/* Editorial Journal Paragraphs */}
+              <div className="space-y-4 text-sm sm:text-base text-slate-600 dark:text-neutral-400 leading-relaxed mb-8 break-words">
+                {minimalAbout.paragraphs.map((para, idx) => (
+                  <p key={idx}>{para}</p>
+                ))}
+              </div>
+
+              {/* Action Row */}
+              <div className="flex flex-wrap items-center gap-3 mb-10">
+                <button
+                  type="button"
+                  onClick={() => scrollTo("projects")}
+                  className="px-4 py-2 rounded-md bg-slate-900 text-white dark:bg-white dark:text-neutral-950 text-xs font-semibold hover:opacity-90 transition-opacity inline-flex items-center gap-2 cursor-pointer"
+                >
+                  <span>Systems Index</span>
+                  <IconArrowRight className="w-3.5 h-3.5" />
+                </button>
+                <Link
+                  href="/about"
+                  className="px-4 py-2 rounded-md border border-slate-200 dark:border-neutral-800 text-xs font-semibold text-slate-800 dark:text-neutral-200 hover:bg-slate-100 dark:hover:bg-neutral-900 transition-colors"
+                >
+                  Full Bio &amp; Manifesto →
+                </Link>
+                <a
+                  href={PERSONAL_INFO.contact.resumeUrl}
+                  download={PERSONAL_INFO.contact.resumeFilename}
+                  className="px-3.5 py-2 rounded-md border border-slate-200 dark:border-neutral-800 text-xs font-medium text-slate-600 dark:text-neutral-300 hover:text-slate-950 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-neutral-900 transition-colors inline-flex items-center gap-1.5"
+                >
+                  <IconFileText className="w-3.5 h-3.5" />
+                  <span>Resume PDF</span>
+                </a>
+              </div>
+
+              {/* Hairline Facts Metadata Pairs */}
+              <div className="border-t border-slate-200 dark:border-neutral-800 pt-6 mb-8">
+                <div className="text-[10px] font-mono uppercase tracking-[0.2em] text-slate-400 dark:text-neutral-500 mb-3">
+                  Dossier Metadata
+                </div>
+                <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3 text-xs">
+                  {minimalAbout.facts.map((fact) => (
+                    <div
+                      key={fact.label}
+                      className="flex flex-col gap-0.5 pb-2.5 border-b border-slate-200/70 dark:border-neutral-800/80 min-w-0"
+                    >
+                      <dt className="font-mono text-[10px] uppercase tracking-wider text-slate-400 dark:text-neutral-500">
+                        {fact.label}
+                      </dt>
+                      <dd className="text-slate-800 dark:text-neutral-200 font-medium break-words">
+                        {fact.value}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+
+              {/* Numbered Margin Ledger Footnotes */}
+              <div className="border-l-2 border-slate-200 dark:border-neutral-800 pl-4 space-y-2.5">
+                <div className="text-[10px] font-mono uppercase tracking-[0.2em] text-slate-400 dark:text-neutral-500">
+                  Margin Notes
+                </div>
+                {minimalAbout.footnotes.map((note) => (
+                  <div
+                    key={note.num}
+                    className="flex items-baseline gap-2.5 text-xs text-slate-600 dark:text-neutral-400 leading-relaxed min-w-0"
+                  >
+                    <span className="font-mono text-[10px] tabular-nums text-slate-400 dark:text-neutral-500 shrink-0">
+                      [{note.num}]
+                    </span>
+                    <p className="min-w-0 break-words">{note.text}</p>
+                  </div>
+                ))}
+              </div>
+            </ScrollReveal>
+          </section>
+
+          {/* 02. Systems Index (Clean Archive Table) */}
+          <section id="projects" className="py-16 border-b border-slate-200 dark:border-neutral-800 min-w-0 scroll-mt-16 lg:scroll-mt-8">
+            <ScrollReveal animation="fade-up">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
+                <div>
+                  <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-slate-400 dark:text-neutral-500 block mb-1">
+                    02 / Systems Index
+                  </span>
+                  <h2 className="text-2xl font-bold tracking-tight text-slate-950 dark:text-white">
+                    Engineering Archive
+                  </h2>
+                </div>
+
+                <label className="inline-flex items-center gap-2 text-xs text-slate-500 dark:text-neutral-400 shrink-0">
+                  <span className="font-mono uppercase tracking-wider text-[10px]">Sort</span>
+                  <select
+                    value={sortBy}
+                    onChange={(e) => setSortBy(e.target.value)}
+                    aria-label="Sort projects"
+                    className="h-8 bg-white dark:bg-[#0a0a0a] border border-slate-200 dark:border-neutral-800 rounded-md px-2 text-xs font-mono text-slate-800 dark:text-neutral-200 outline-none cursor-pointer"
+                  >
+                    <option value="stars" className="bg-white text-slate-900 dark:bg-[#0a0a0a] dark:text-neutral-100">
+                      Stars
+                    </option>
+                    <option value="updated" className="bg-white text-slate-900 dark:bg-[#0a0a0a] dark:text-neutral-100">
+                      Updated
+                    </option>
+                    <option value="name" className="bg-white text-slate-900 dark:bg-[#0a0a0a] dark:text-neutral-100">
+                      Name
+                    </option>
+                  </select>
+                </label>
+              </div>
+
+              <ProjectFilterBar
+                activeCategory={activeCategory}
+                onSelectCategory={setActiveCategory}
+                searchQuery={searchQuery}
+                onSearchChange={setSearchQuery}
+                totalCount={allProjects.length}
+                visibleCount={filteredProjects.length}
+                variant="minimal"
+              />
+
+              {/* Hairline-Divided Archive Table with Magnetic Cursor Spotlight */}
+              {visibleProjects.length > 0 ? (
+                <div className="divide-y divide-slate-200 dark:divide-neutral-800 border-y border-slate-200 dark:border-neutral-800">
+                  {visibleProjects.map((project, index) => (
+                    <MinimalArchiveRow
+                      key={project.id || project.name}
+                      project={project}
+                      index={index}
+                      onInspect={setSelectedProject}
+                    />
+                  ))}
+                </div>
+              ) : (
+                <div className="py-12 border-y border-slate-200 dark:border-neutral-800 text-center space-y-3">
+                  <p className="text-sm text-slate-500 dark:text-neutral-400">
+                    No indexed systems match the current filter.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveCategory("all");
+                      setSearchQuery("");
+                    }}
+                    className="px-3 py-1.5 rounded-md border border-slate-200 dark:border-neutral-800 text-xs font-medium text-slate-700 dark:text-neutral-200 hover:bg-slate-100 dark:hover:bg-neutral-900 cursor-pointer"
+                  >
+                    Reset Index Filters
+                  </button>
+                </div>
+              )}
+
+              {filteredProjects.length > 6 && (
+                <div className="mt-6 flex justify-between items-center">
+                  <span className="text-xs font-mono text-slate-400 dark:text-neutral-500 tabular-nums">
+                    Showing {visibleProjects.length} of {filteredProjects.length}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setShowAll((prev) => !prev)}
+                    className="px-4 py-1.5 rounded-md border border-slate-200 dark:border-neutral-800 text-xs font-semibold text-slate-800 dark:text-neutral-200 hover:bg-slate-100 dark:hover:bg-neutral-900 transition-colors cursor-pointer"
+                  >
+                    {showAll ? "Collapse Index ↑" : `Show All (${filteredProjects.length}) ↓`}
+                  </button>
+                </div>
+              )}
+            </ScrollReveal>
+          </section>
+
+          {/* 03. Telemetry & Stack */}
+          <section id="activity" className="py-16 border-b border-slate-200 dark:border-neutral-800 space-y-10 min-w-0 scroll-mt-16 lg:scroll-mt-8">
+            <ScrollReveal animation="fade-up">
+              <div className="mb-6">
+                <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-slate-400 dark:text-neutral-500 block mb-1">
+                  03 / Telemetry
+                </span>
+                <h2 className="text-2xl font-bold tracking-tight text-slate-950 dark:text-white">
+                  Commit Cadence &amp; Technical Stack
+                </h2>
+              </div>
+
+              <GitHubHeatmap username={PERSONAL_INFO.contact.githubUsername} variant="minimal" />
+
+              <div className="mt-8 divide-y divide-slate-200 dark:divide-neutral-800 border-y border-slate-200 dark:border-neutral-800">
+                {SKILLS_DATA.map((group) => (
+                  <div
+                    key={group.category}
+                    className="py-4 grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-4 items-baseline"
+                  >
+                    <h3 className="sm:col-span-4 text-xs font-mono uppercase tracking-wider text-slate-500 dark:text-neutral-400">
+                      {group.category}
+                    </h3>
+                    <p className="sm:col-span-8 text-xs sm:text-sm font-mono text-slate-800 dark:text-neutral-200 leading-relaxed break-words">
+                      {group.tools.join(" · ")}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </ScrollReveal>
+          </section>
+
+          {/* 04. Timeline (Experience Ledger) */}
+          <section id="experience" className="py-16 border-b border-slate-200 dark:border-neutral-800 min-w-0 scroll-mt-16 lg:scroll-mt-8">
+            <ScrollReveal animation="fade-up">
+              <div className="mb-6">
+                <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-slate-400 dark:text-neutral-500 block mb-1">
+                  04 / Timeline
+                </span>
+                <h2 className="text-2xl font-bold tracking-tight text-slate-950 dark:text-white">
+                  Education &amp; Engineering Ledger
+                </h2>
+              </div>
+
+              <div className="divide-y divide-slate-200 dark:divide-neutral-800 border-y border-slate-200 dark:border-neutral-800">
+                {EXPERIENCE_DATA.map((entry, idx) => (
+                  <div
+                    key={idx}
+                    className="py-5 grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-4 items-baseline"
+                  >
+                    <div className="sm:col-span-3 font-mono text-xs tabular-nums text-slate-500 dark:text-neutral-400">
+                      {entry.period}
+                    </div>
+                    <div className="sm:col-span-9 space-y-1.5 min-w-0">
+                      <div className="flex flex-wrap items-baseline justify-between gap-2">
+                        <h3 className="text-sm sm:text-base font-bold text-slate-950 dark:text-white">
+                          {entry.role}
+                        </h3>
+                        <span className="text-[11px] font-mono text-slate-500 dark:text-neutral-400">
+                          {entry.company}
+                        </span>
+                      </div>
+                      <p className="text-xs sm:text-sm text-slate-600 dark:text-neutral-400 leading-relaxed">
+                        {entry.desc}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </ScrollReveal>
+          </section>
+
+          {/* 05. Milestones */}
+          <section id="achievements" className="py-16 border-b border-slate-200 dark:border-neutral-800 min-w-0 scroll-mt-16 lg:scroll-mt-8">
+            <ScrollReveal animation="fade-up">
+              <div className="mb-6">
+                <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-slate-400 dark:text-neutral-500 block mb-1">
+                  05 / Milestones
+                </span>
+                <h2 className="text-2xl font-bold tracking-tight text-slate-950 dark:text-white">
+                  Selected Milestones
+                </h2>
+              </div>
+
+              <div className="divide-y divide-slate-200 dark:divide-neutral-800 border-y border-slate-200 dark:border-neutral-800">
+                {ACHIEVEMENTS_DATA.map((item, idx) => (
+                  <div
+                    key={idx}
+                    className="py-5 grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-4 items-baseline"
+                  >
+                    <div className="sm:col-span-3 font-mono text-[11px] uppercase tracking-wider text-slate-500 dark:text-neutral-400">
+                      {item.tag}
+                    </div>
+                    <div className="sm:col-span-9 space-y-1 min-w-0">
+                      <h3 className="text-sm sm:text-base font-bold text-slate-950 dark:text-white">
+                        {item.title}
+                      </h3>
+                      <p className="text-xs sm:text-sm text-slate-600 dark:text-neutral-400 leading-relaxed">
+                        {item.desc}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </ScrollReveal>
+          </section>
+
+          {/* 06. Contact Ledger */}
+          <section id="contact" className="pt-16 min-w-0 scroll-mt-16 lg:scroll-mt-8">
+            <ScrollReveal animation="fade-up">
+              <div className="mb-6">
+                <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-slate-400 dark:text-neutral-500 block mb-1">
+                  06 / Contact
+                </span>
+                <h2 className="text-2xl font-bold tracking-tight text-slate-950 dark:text-white">
+                  Correspondence &amp; Links
+                </h2>
+              </div>
+
+              <div className="divide-y divide-slate-200 dark:divide-neutral-800 border-y border-slate-200 dark:border-neutral-800 text-xs sm:text-sm">
+                <div className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                  <span className="font-mono text-xs uppercase tracking-wider text-slate-500 dark:text-neutral-400">
+                    Email
+                  </span>
+                  <a
+                    href={`mailto:${PERSONAL_INFO.contact.email}`}
+                    className="font-mono text-slate-950 dark:text-white hover:underline underline-offset-4 break-all"
+                  >
+                    {PERSONAL_INFO.contact.email}
+                  </a>
+                </div>
+                <div className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                  <span className="font-mono text-xs uppercase tracking-wider text-slate-500 dark:text-neutral-400">
+                    Curriculum Vitae
+                  </span>
+                  <a
+                    href={PERSONAL_INFO.contact.resumeUrl}
+                    download={PERSONAL_INFO.contact.resumeFilename}
+                    className="font-mono text-slate-950 dark:text-white hover:underline underline-offset-4 inline-flex items-center gap-1.5"
+                  >
+                    <IconFileText className="w-3.5 h-3.5" />
+                    <span>{PERSONAL_INFO.contact.resumeFilename}</span>
+                  </a>
+                </div>
+                <div className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                  <span className="font-mono text-xs uppercase tracking-wider text-slate-500 dark:text-neutral-400">
+                    GitHub
+                  </span>
+                  <a
+                    href={PERSONAL_INFO.contact.github}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="font-mono text-slate-950 dark:text-white hover:underline underline-offset-4 inline-flex items-center gap-1"
+                  >
+                    <span>{PERSONAL_INFO.handle}</span>
+                    <IconExternal className="w-3 h-3" />
+                  </a>
+                </div>
+                <div className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                  <span className="font-mono text-xs uppercase tracking-wider text-slate-500 dark:text-neutral-400">
+                    LinkedIn
+                  </span>
+                  <a
+                    href={PERSONAL_INFO.contact.linkedin}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="font-mono text-slate-950 dark:text-white hover:underline underline-offset-4 inline-flex items-center gap-1"
+                  >
+                    <span>in/nalliakshaykumar</span>
+                    <IconExternal className="w-3 h-3" />
+                  </a>
+                </div>
+                <div className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                  <span className="font-mono text-xs uppercase tracking-wider text-slate-500 dark:text-neutral-400">
+                    Instagram
+                  </span>
+                  <a
+                    href={PERSONAL_INFO.contact.instagram}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="font-mono text-slate-950 dark:text-white hover:underline underline-offset-4 inline-flex items-center gap-1"
+                  >
+                    <span>@mr_mirk_rex</span>
+                    <IconExternal className="w-3 h-3" />
+                  </a>
+                </div>
+              </div>
+
+              <div className="mt-8 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-500 dark:text-neutral-400">
+                <span>{PERSONAL_INFO.fullName} — {PERSONAL_INFO.location}</span>
+                <Link
+                  href="/about"
+                  className="font-semibold text-slate-900 dark:text-white hover:underline underline-offset-4"
+                >
+                  Full Bio &amp; Manifesto →
+                </Link>
+              </div>
+            </ScrollReveal>
+          </section>
+        </main>
+      </div>
+
       <ProjectDetailModal
         project={selectedProject}
         onClose={() => setSelectedProject(null)}
