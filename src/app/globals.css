@@ -125,6 +125,144 @@ html.dark .custom-scrollbar::-webkit-scrollbar-thumb:hover {
 }
 
 /* ==========================================================================
+   Per-Theme Atmospheric Page Backgrounds (Light & Dark, GPU-Composited)
+   ========================================================================== */
+@keyframes glassBgDrift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(1.6%, -1.4%, 0) scale(1.035);
+  }
+}
+
+/* Minimal: Architectural fine dot-grid paper + whisper editorial vignette */
+.minimal-page-bg {
+  background-color: #f8fafc;
+  background-image:
+    radial-gradient(circle, rgba(15, 23, 42, 0.14) 0.9px, transparent 0.9px),
+    radial-gradient(ellipse 85% 65% at 50% 0%, rgba(226, 232, 240, 0.55) 0%, transparent 72%),
+    radial-gradient(ellipse 100% 90% at 50% 50%, transparent 56%, rgba(148, 163, 184, 0.16) 100%);
+  background-size: 22px 22px, 100% 100%, 100% 100%;
+  background-position: 0 0, 0 0, 0 0;
+}
+
+html.dark .minimal-page-bg {
+  background-color: #07090f;
+  background-image:
+    radial-gradient(circle, rgba(226, 232, 240, 0.11) 0.9px, transparent 0.9px),
+    radial-gradient(ellipse 80% 55% at 50% 0%, rgba(51, 65, 85, 0.28) 0%, transparent 72%),
+    radial-gradient(ellipse 100% 95% at 50% 50%, transparent 54%, rgba(2, 6, 23, 0.72) 100%);
+  background-size: 22px 22px, 100% 100%, 100% 100%;
+}
+
+/* Bento: Engineering desk-mat grid + tasteful indigo/emerald tonal pools */
+.bento-page-bg {
+  background-color: #eef2f7;
+  background-image:
+    radial-gradient(ellipse 52% 46% at 8% 10%, rgba(99, 102, 241, 0.14) 0%, transparent 70%),
+    radial-gradient(ellipse 48% 46% at 92% 88%, rgba(16, 185, 129, 0.12) 0%, transparent 70%),
+    radial-gradient(ellipse 42% 40% at 88% 14%, rgba(14, 165, 233, 0.1) 0%, transparent 68%),
+    radial-gradient(circle, rgba(71, 85, 105, 0.16) 1px, transparent 1px),
+    linear-gradient(to right, rgba(71, 85, 105, 0.065) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(71, 85, 105, 0.065) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 32px 32px, 32px 32px, 32px 32px;
+}
+
+html.dark .bento-page-bg {
+  background-color: #060911;
+  background-image:
+    radial-gradient(ellipse 54% 48% at 10% 10%, rgba(99, 102, 241, 0.22) 0%, transparent 70%),
+    radial-gradient(ellipse 50% 48% at 90% 88%, rgba(16, 185, 129, 0.16) 0%, transparent 70%),
+    radial-gradient(ellipse 44% 40% at 86% 16%, rgba(56, 189, 248, 0.12) 0%, transparent 68%),
+    radial-gradient(circle, rgba(148, 163, 184, 0.15) 1px, transparent 1px),
+    linear-gradient(to right, rgba(148, 163, 184, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 32px 32px, 32px 32px, 32px 32px;
+}
+
+/* Glass: Rich calm sapphire / indigo / cyan / teal strata for frosted backdrop-blur refraction */
+.glass-page-bg {
+  background-color: #e4ecfa;
+  background-image: linear-gradient(135deg, #edf3fd 0%, #dce8fb 42%, #e1f2f5 76%, #e7e9fb 100%);
+}
+
+.glass-page-bg::before {
+  content: "";
+  position: absolute;
+  inset: -8%;
+  pointer-events: none;
+  background-image:
+    radial-gradient(ellipse 55% 50% at 14% 18%, rgba(59, 130, 246, 0.34) 0%, transparent 68%),
+    radial-gradient(ellipse 52% 48% at 86% 14%, rgba(99, 102, 241, 0.3) 0%, transparent 68%),
+    radial-gradient(ellipse 54% 48% at 78% 82%, rgba(6, 182, 212, 0.28) 0%, transparent 68%),
+    radial-gradient(ellipse 50% 46% at 18% 84%, rgba(20, 184, 166, 0.24) 0%, transparent 70%),
+    linear-gradient(125deg, rgba(14, 165, 233, 0.08) 0%, transparent 45%, rgba(79, 70, 229, 0.08) 100%);
+  animation: glassBgDrift 28s ease-in-out infinite;
+  will-change: transform;
+}
+
+html.dark .glass-page-bg {
+  background-color: #050a18;
+  background-image: linear-gradient(135deg, #060b1d 0%, #0a142d 42%, #061826 76%, #0b1126 100%);
+}
+
+html.dark .glass-page-bg::before {
+  background-image:
+    radial-gradient(ellipse 56% 50% at 14% 18%, rgba(37, 99, 235, 0.38) 0%, transparent 68%),
+    radial-gradient(ellipse 52% 48% at 86% 14%, rgba(67, 56, 202, 0.34) 0%, transparent 68%),
+    radial-gradient(ellipse 56% 48% at 78% 82%, rgba(6, 182, 212, 0.26) 0%, transparent 68%),
+    radial-gradient(ellipse 50% 46% at 18% 84%, rgba(15, 118, 110, 0.3) 0%, transparent 70%),
+    linear-gradient(125deg, rgba(56, 189, 248, 0.08) 0%, transparent 45%, rgba(99, 102, 241, 0.09) 100%);
+}
+
+/* Cyber: Layered minor/major tactical blueprint grid + horizon glow wash */
+.cyber-page-bg {
+  background-color: #ecfeff;
+  background-image:
+    linear-gradient(180deg, rgba(8, 145, 178, 0.08) 0%, transparent 32%, rgba(6, 182, 212, 0.14) 68%, rgba(14, 116, 144, 0.08) 100%),
+    radial-gradient(ellipse 80% 34% at 50% 72%, rgba(6, 182, 212, 0.18) 0%, transparent 72%),
+    linear-gradient(to right, rgba(8, 145, 178, 0.17) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(8, 145, 178, 0.17) 1px, transparent 1px),
+    linear-gradient(to right, rgba(8, 145, 178, 0.075) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(8, 145, 178, 0.075) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 4rem 4rem, 4rem 4rem, 1rem 1rem, 1rem 1rem;
+}
+
+html.dark .cyber-page-bg {
+  background-color: #040711;
+  background-image:
+    linear-gradient(180deg, rgba(0, 240, 255, 0.05) 0%, transparent 34%, rgba(0, 240, 255, 0.12) 72%, rgba(2, 132, 199, 0.09) 100%),
+    radial-gradient(ellipse 82% 36% at 50% 72%, rgba(0, 240, 255, 0.16) 0%, transparent 72%),
+    linear-gradient(to right, rgba(0, 240, 255, 0.13) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 240, 255, 0.13) 1px, transparent 1px),
+    linear-gradient(to right, rgba(0, 240, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 240, 255, 0.05) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 4rem 4rem, 4rem 4rem, 1rem 1rem, 1rem 1rem;
+}
+
+.cyber-scanlines {
+  pointer-events: none;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(8, 145, 178, 0.035) 0px,
+    rgba(8, 145, 178, 0.035) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+}
+
+html.dark .cyber-scanlines {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 240, 255, 0.05) 0px,
+    rgba(0, 240, 255, 0.05) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+}
+
+/* ==========================================================================
    Per-Theme Interactive Cursor Effects (Bento, Glass, Cyber)
    ========================================================================== */
 .bento-tilt-card {
@@ -240,7 +378,9 @@ html.dark .cyber-grid-glow {
   .m3-ambient-spin,
   .m3-organic-pulse,
   .m3-drift-reverse,
-  .m3-wavy-divider-animate .m3-wavy-divider-svg {
+  .m3-wavy-divider-animate .m3-wavy-divider-svg,
+  .m3-page-bg::before,
+  .glass-page-bg::before {
     animation: none !important;
   }
 
@@ -260,6 +400,8 @@ html.dark .cyber-grid-glow {
   .m3-kinetic-char:hover,
   .m3-morph-squircle:hover,
   .m3-morph-squircle:active,
+  .m3-btn-spring:hover,
+  .m3-btn-spring:active,
   .m3-connected-item:hover,
   .m3-connected-item:active,
   .m3-connected-vertical > *:hover,
@@ -273,6 +415,7 @@ html.dark .cyber-grid-glow {
   .m3-phone-frame,
   .m3-bento-card,
   .m3-morph-squircle,
+  .m3-btn-spring,
   .m3-connected-item,
   .m3-connected-vertical > *,
   .m3-state-layer::after {

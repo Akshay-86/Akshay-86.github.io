@@ -93,7 +93,35 @@ export default function BentoUI({ publicProjects, privateProjects, controls }) {
   };
 
   return (
-    <div className="min-h-screen bg-slate-100 dark:bg-black text-slate-900 dark:text-neutral-200 font-sans px-3 py-4 sm:p-6 lg:p-8 pb-28 transition-colors duration-500 overflow-x-clip max-w-full w-full">
+    <div className="relative min-h-screen bg-slate-100 dark:bg-[#070709] text-slate-900 dark:text-neutral-200 font-sans px-3 py-4 sm:p-6 lg:p-8 pb-28 transition-colors duration-500 overflow-x-clip max-w-full w-full">
+      {/* Desk-Mat Matrix & Architectural Tonal Canvas Backdrop */}
+      <div
+        aria-hidden="true"
+        className="fixed inset-0 z-0 pointer-events-none overflow-hidden bento-page-bg"
+      >
+        {/* Subtle indigo / emerald / slate corner tonal pools */}
+        <div className="absolute -top-[16%] -left-[10%] w-[52vw] max-w-[780px] aspect-square rounded-full bg-indigo-400/22 dark:bg-indigo-500/[0.15] blur-[110px]" />
+        <div className="absolute top-[26%] -right-[12%] w-[46vw] max-w-[700px] aspect-square rounded-full bg-emerald-400/18 dark:bg-emerald-500/[0.10] blur-[120px]" />
+        <div className="absolute -bottom-[18%] left-[18%] w-[50vw] max-w-[760px] aspect-square rounded-full bg-slate-400/22 dark:bg-indigo-900/[0.18] blur-[120px]" />
+
+        {/* Architectural drafting canvas frame */}
+        <div className="absolute inset-3 sm:inset-5 border border-slate-900/[0.06] dark:border-white/[0.06] rounded-[1.5rem]" />
+
+        {/* Subtle corner anchor brackets on desk-mat canvas */}
+        <span className="hidden sm:block absolute top-5 left-5 w-5 h-5 border-t border-l border-indigo-500/35 dark:border-indigo-400/35 rounded-tl-[1.5rem]" />
+        <span className="hidden sm:block absolute top-5 right-5 w-5 h-5 border-t border-r border-indigo-500/35 dark:border-indigo-400/35 rounded-tr-[1.5rem]" />
+        <span className="hidden sm:block absolute bottom-5 left-5 w-5 h-5 border-b border-l border-emerald-500/35 dark:border-emerald-400/35 rounded-bl-[1.5rem]" />
+        <span className="hidden sm:block absolute bottom-5 right-5 w-5 h-5 border-b border-r border-emerald-500/35 dark:border-emerald-400/35 rounded-br-[1.5rem]" />
+
+        {/* Whisper-subtle dashed rhythm columns behind the Bento grid */}
+        <div className="max-w-7xl mx-auto h-full px-3 sm:px-6 lg:px-8 grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5 opacity-70">
+          <div className="border-x border-dashed border-slate-900/[0.05] dark:border-white/[0.05] h-full" />
+          <div className="border-r border-dashed border-slate-900/[0.05] dark:border-white/[0.05] h-full" />
+          <div className="hidden lg:block border-r border-dashed border-slate-900/[0.05] dark:border-white/[0.05] h-full" />
+          <div className="hidden lg:block border-r border-dashed border-slate-900/[0.05] dark:border-white/[0.05] h-full" />
+        </div>
+      </div>
+
       {/* Top Floating Rounded Bento Nav */}
       <nav className="sticky top-2 z-40 max-w-7xl mx-auto mb-5 sm:mb-6">
         <div className="bg-white/95 dark:bg-[#111]/95 backdrop-blur-xl border border-slate-200 dark:border-neutral-800 rounded-2xl px-3 sm:px-5 flex items-center justify-between h-12 shadow-sm gap-2 min-w-0">
@@ -207,7 +235,7 @@ export default function BentoUI({ publicProjects, privateProjects, controls }) {
       </nav>
 
       {/* Unified 12-Col Mixed-Span Dashboard Grid */}
-      <main className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-6 lg:grid-cols-12 gap-4 md:gap-5">
+      <main className="relative z-10 max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-6 lg:grid-cols-12 gap-4 md:gap-5">
         {/* ROW 1-2 LEFT: Hero Bento Tile (md:4, lg:6, 2 rows tall) */}
         <ScrollReveal
           animation="fade-up"

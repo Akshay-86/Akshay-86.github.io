@@ -178,7 +178,7 @@ export function OrganicShapeBadge({
   const shapeDef = M3_ORGANIC_SHAPES[shape] || M3_ORGANIC_SHAPES.clover;
   return (
     <div
-      className={`relative inline-flex items-center justify-center shrink-0 select-none transition-transform duration-[var(--md-sys-motion-duration-spatial,420ms)] ease-[var(--md-sys-motion-easing-expressive-spatial,cubic-bezier(0.38,1.21,0.22,1))] ${className}`}
+      className={`relative inline-flex items-center justify-center shrink-0 select-none transition-transform duration-[220ms] ease-[var(--md-sys-motion-easing-spring-snappy,cubic-bezier(0.34,1.56,0.64,1))] ${className}`}
     >
       <svg
         viewBox={shapeDef.viewBox}
@@ -267,56 +267,61 @@ export function M3SplitButton({
       : "bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] hover:brightness-110";
 
   const sharedBtn =
-    "min-h-[44px] inline-flex items-center justify-center gap-2 font-semibold text-xs sm:text-sm transition-all duration-[var(--md-sys-motion-duration-spatial,420ms)] ease-[var(--md-sys-motion-easing-expressive-spatial,cubic-bezier(0.38,1.21,0.22,1))] hover:-translate-y-0.5 hover:scale-[1.02] cursor-pointer focus-visible:outline-solid focus-visible:outline-[3px] focus-visible:outline-[var(--md-sys-color-primary)] focus-visible:outline-offset-2";
+    "m3-connected-item m3-state-layer min-h-[44px] inline-flex items-center justify-center gap-2 font-semibold text-xs sm:text-sm cursor-pointer focus-visible:outline-solid focus-visible:outline-[3px] focus-visible:outline-[var(--md-sys-color-primary)] focus-visible:outline-offset-2";
 
   return (
     <div
       ref={wrapRef}
-      className={`relative inline-flex items-stretch gap-[3px] min-w-0 max-w-full ${
+      className={`relative inline-flex items-stretch min-w-0 max-w-full ${
         fullWidthOnMobile ? "w-full sm:w-auto" : ""
       }`}
     >
-      {primaryHref ? (
-        <a
-          href={primaryHref}
-          download={primaryDownload}
-          target={primaryDownload ? "_blank" : undefined}
-          rel={primaryDownload ? "noreferrer" : undefined}
-          className={`${sharedBtn} ${toneClasses} px-4 sm:px-5 rounded-l-full rounded-r-[8px] active:scale-[0.98] min-w-0 flex-1 sm:flex-initial`}
-        >
-          {primaryIcon && <span className="shrink-0">{primaryIcon}</span>}
-          <span className="truncate">{primaryLabel}</span>
-          {primarySublabel && (
-            <span className="m3-tabular text-[11px] opacity-85 font-mono truncate hidden sm:inline">
-              {primarySublabel}
-            </span>
-          )}
-        </a>
-      ) : (
-        <button
-          type="button"
-          onClick={onPrimaryClick}
-          className={`${sharedBtn} ${toneClasses} px-4 sm:px-5 rounded-l-full rounded-r-[8px] active:scale-[0.98] min-w-0 flex-1 sm:flex-initial`}
-        >
-          {primaryIcon && <span className="shrink-0">{primaryIcon}</span>}
-          <span className="truncate">{primaryLabel}</span>
-        </button>
-      )}
-
-      <button
-        type="button"
-        onClick={() => setOpen((prev) => !prev)}
-        aria-label={menuAriaLabel}
-        aria-haspopup="menu"
-        aria-expanded={open}
-        className={`${sharedBtn} ${toneClasses} min-w-[44px] px-3 shrink-0 ${
-          open ? "rounded-full" : "rounded-r-full rounded-l-[8px]"
+      <div
+        className={`m3-connected-group items-stretch min-w-0 ${
+          fullWidthOnMobile ? "w-full sm:w-auto" : ""
         }`}
       >
-        <IconChevronDown
-          className={`w-4 h-4 transition-transform duration-300 ${open ? "rotate-180" : ""}`}
-        />
-      </button>
+        {primaryHref ? (
+          <a
+            href={primaryHref}
+            download={primaryDownload}
+            target={primaryDownload ? "_blank" : undefined}
+            rel={primaryDownload ? "noreferrer" : undefined}
+            className={`${sharedBtn} ${toneClasses} px-4 sm:px-5 min-w-0 flex-1 sm:flex-initial`}
+          >
+            {primaryIcon && <span className="shrink-0">{primaryIcon}</span>}
+            <span className="truncate">{primaryLabel}</span>
+            {primarySublabel && (
+              <span className="m3-tabular text-[11px] opacity-85 font-mono truncate hidden sm:inline">
+                {primarySublabel}
+              </span>
+            )}
+          </a>
+        ) : (
+          <button
+            type="button"
+            onClick={onPrimaryClick}
+            className={`${sharedBtn} ${toneClasses} px-4 sm:px-5 min-w-0 flex-1 sm:flex-initial`}
+          >
+            {primaryIcon && <span className="shrink-0">{primaryIcon}</span>}
+            <span className="truncate">{primaryLabel}</span>
+          </button>
+        )}
+
+        <button
+          type="button"
+          onClick={() => setOpen((prev) => !prev)}
+          aria-label={menuAriaLabel}
+          aria-haspopup="menu"
+          aria-expanded={open}
+          data-selected={open ? "true" : undefined}
+          className={`${sharedBtn} ${toneClasses} min-w-[44px] px-3 shrink-0`}
+        >
+          <IconChevronDown
+            className={`w-4 h-4 transition-transform duration-200 ${open ? "rotate-180" : ""}`}
+          />
+        </button>
+      </div>
 
       {open && menuItems.length > 0 && (
         <div
@@ -325,7 +330,7 @@ export function M3SplitButton({
         >
           {menuItems.map((item, idx) => {
             const itemClass =
-              "w-full min-h-[44px] px-3.5 py-2 rounded-[16px] flex items-center justify-between gap-2 text-left text-xs font-medium text-[var(--md-sys-color-on-surface)] hover:bg-[var(--md-sys-color-secondary-container)] hover:text-[var(--md-sys-color-on-secondary-container)] transition-colors cursor-pointer focus-visible:outline-solid focus-visible:outline-[3px] focus-visible:outline-[var(--md-sys-color-primary)]";
+              "w-full min-h-[44px] px-3.5 py-2 rounded-[16px] flex items-center justify-between gap-2 text-left text-xs font-medium text-[var(--md-sys-color-on-surface)] hover:bg-[var(--md-sys-color-secondary-container)] hover:text-[var(--md-sys-color-on-secondary-container)] transition-colors duration-150 cursor-pointer focus-visible:outline-solid focus-visible:outline-[3px] focus-visible:outline-[var(--md-sys-color-primary)]";
             if (item.routeHref) {
               return (
                 <Link
@@ -486,7 +491,7 @@ export default function M3PhonePreview({
               ? `Open ${title} preview`
               : `Inspect ${title} build details`
           }
-          className="relative w-full h-full flex flex-col justify-between p-3 pt-7 text-left bg-[var(--md-sys-color-surface-container-lowest)] hover:bg-[var(--md-sys-color-surface-container-low)] transition-colors cursor-pointer focus-visible:outline-solid focus-visible:outline-[3px] focus-visible:outline-[var(--md-sys-color-primary)]"
+          className="relative w-full h-full flex flex-col justify-between p-3 pt-7 text-left bg-[var(--md-sys-color-surface-container-lowest)] hover:bg-[var(--md-sys-color-surface-container-low)] transition-colors duration-150 cursor-pointer focus-visible:outline-solid focus-visible:outline-[3px] focus-visible:outline-[var(--md-sys-color-primary)]"
         >
           {/* Simulated Android Status Strip (always clear of punch-hole camera) */}
           <div className="flex items-center justify-between gap-2 text-[10px] font-mono text-[var(--md-sys-color-on-surface-variant)] px-0.5 min-w-0">

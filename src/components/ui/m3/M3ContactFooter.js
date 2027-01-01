@@ -366,7 +366,7 @@ export default function M3ContactFooter({
             <div className="space-y-3">
               <a
                 href={`mailto:${PERSONAL_INFO.contact.email}`}
-                className="min-h-[44px] px-4 py-2.5 rounded-[20px] bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)] text-xs sm:text-sm font-semibold flex items-center justify-between gap-2 focus-visible:outline-solid focus-visible:outline-[3px] focus-visible:outline-[var(--md-sys-color-primary)] focus-visible:outline-offset-2"
+                className="m3-morph-squircle m3-state-layer min-h-[44px] px-4 py-2.5 bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)] text-xs sm:text-sm font-semibold flex items-center justify-between gap-2 focus-visible:outline-solid focus-visible:outline-[3px] focus-visible:outline-[var(--md-sys-color-primary)] focus-visible:outline-offset-2"
               >
                 <span className="inline-flex items-center gap-2 min-w-0">
                   <IconMail className="w-4 h-4 shrink-0" />

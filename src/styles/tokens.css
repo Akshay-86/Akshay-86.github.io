@@ -16,11 +16,35 @@
   --md-sys-shape-corner-extra-extra-large: 32px;
   --md-sys-shape-corner-full: 9999px;
 
+  /* Control Morph Radii (matched to 44-52px control heights — zero 9999px dead-zone) */
+  --m3-btn-rest-radius: 12px;
+  --m3-btn-hover-radius: 24px;
+  --m3-btn-press-radius: 16px;
+  --m3-connected-rest-radius: 8px;
+  --m3-connected-hover-radius: 16px;
+  --m3-connected-pill-radius: 24px;
+  --m3-connected-press-radius: 14px;
+
   /* Expressive Spring & Effects Motion */
-  --md-sys-motion-easing-expressive-spatial: cubic-bezier(0.38, 1.21, 0.22, 1);
-  --md-sys-motion-duration-spatial: 420ms;
+  --md-sys-motion-easing-expressive-spatial: cubic-bezier(0.28, 1.18, 0.28, 1);
+  --md-sys-motion-duration-spatial: 280ms;
+  --md-sys-motion-easing-spring-snappy: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --md-sys-motion-easing-radius: cubic-bezier(0.22, 1, 0.36, 1);
+  --md-sys-motion-duration-btn: 220ms;
+  --md-sys-motion-duration-radius: 190ms;
+  --md-sys-motion-duration-press: 120ms;
   --md-sys-motion-easing-effects: cubic-bezier(0.2, 0, 0, 1);
-  --md-sys-motion-duration-effects: 220ms;
+  --md-sys-motion-duration-effects: 180ms;
+}
+
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    /* Damped spring (stiffness 680, damping 32, zeta 0.614, ~8.7% crisp overshoot) */
+    --md-sys-motion-easing-spring-snappy: linear(
+      0, 0.078, 0.257, 0.469, 0.67, 0.835, 0.956, 1.033, 1.074, 1.087,
+      1.082, 1.067, 1.049, 1.031, 1.016, 1.005, 0.998, 0.994, 1
+    );
+  }
 }
 
 /* --------------------------------------------------------------------------
@@ -412,32 +436,49 @@ html.dark [data-m3-seed="terracotta"] {
 /* ==========================================================================
    Expressive Shape Morphing, Connected Groups & State Layer
    ========================================================================== */
-.m3-morph-squircle {
-  border-radius: 14px;
+.m3-morph-squircle,
+.m3-btn-spring {
+  border-radius: var(--m3-btn-rest-radius);
   transform: translate3d(0, 0, 0) scale(1);
   transition:
-    border-radius var(--md-sys-motion-duration-spatial) var(--md-sys-motion-easing-expressive-spatial),
-    transform var(--md-sys-motion-duration-spatial) var(--md-sys-motion-easing-expressive-spatial),
+    border-radius var(--md-sys-motion-duration-radius) var(--md-sys-motion-easing-radius),
+    transform var(--md-sys-motion-duration-btn) var(--md-sys-motion-easing-spring-snappy),
     background-color var(--md-sys-motion-duration-effects) var(--md-sys-motion-easing-effects),
     border-color var(--md-sys-motion-duration-effects) var(--md-sys-motion-easing-effects),
     color var(--md-sys-motion-duration-effects) var(--md-sys-motion-easing-effects),
     box-shadow var(--md-sys-motion-duration-effects) var(--md-sys-motion-easing-effects);
 }
 
-.m3-morph-squircle:hover {
-  border-radius: 9999px;
-  transform: translate3d(0, -2px, 0) scale(1.025);
+.m3-morph-squircle:hover,
+.m3-btn-spring:hover {
+  border-radius: var(--m3-btn-hover-radius);
+  transform: translate3d(0, -2px, 0) scale(1.03);
 }
 
-.m3-morph-squircle:active {
-  border-radius: 9999px;
-  transform: translate3d(0, 0, 0) scale(0.97);
+.m3-morph-squircle:active,
+.m3-btn-spring:active {
+  border-radius: var(--m3-btn-press-radius);
+  transform: translate3d(0, 0, 0) scale(0.955);
+  transition-duration: var(--md-sys-motion-duration-press);
+  transition-timing-function: var(--md-sys-motion-easing-effects);
 }
 
 .m3-morph-squircle[data-selected="true"],
 .m3-morph-squircle[aria-pressed="true"],
 .m3-morph-squircle[aria-selected="true"] {
-  border-radius: 9999px;
+  border-radius: var(--m3-btn-hover-radius);
+}
+
+.m3-morph-squircle[data-selected="true"]:active,
+.m3-morph-squircle[aria-pressed="true"]:active,
+.m3-morph-squircle[aria-selected="true"]:active {
+  border-radius: var(--m3-btn-press-radius);
+}
+
+.m3-morph-squircle:focus-visible,
+.m3-btn-spring:focus-visible {
+  outline: 3px solid var(--md-sys-color-primary);
+  outline-offset: 2px;
 }
 
 .m3-connected-group {
@@ -447,43 +488,45 @@ html.dark [data-m3-seed="terracotta"] {
 }
 
 .m3-connected-item {
-  border-radius: 8px;
+  border-radius: var(--m3-connected-rest-radius);
   transform: translate3d(0, 0, 0) scale(1);
   transition:
-    border-radius var(--md-sys-motion-duration-spatial) var(--md-sys-motion-easing-expressive-spatial),
+    border-radius var(--md-sys-motion-duration-radius) var(--md-sys-motion-easing-radius),
+    transform var(--md-sys-motion-duration-btn) var(--md-sys-motion-easing-spring-snappy),
     background-color var(--md-sys-motion-duration-effects) var(--md-sys-motion-easing-effects),
-    color var(--md-sys-motion-duration-effects) var(--md-sys-motion-easing-effects),
-    transform var(--md-sys-motion-duration-spatial) var(--md-sys-motion-easing-expressive-spatial);
+    color var(--md-sys-motion-duration-effects) var(--md-sys-motion-easing-effects);
 }
 
 .m3-connected-group > .m3-connected-item:first-child {
-  border-top-left-radius: 9999px;
-  border-bottom-left-radius: 9999px;
+  border-top-left-radius: var(--m3-connected-pill-radius);
+  border-bottom-left-radius: var(--m3-connected-pill-radius);
 }
 
 .m3-connected-group > .m3-connected-item:last-child {
-  border-top-right-radius: 9999px;
-  border-bottom-right-radius: 9999px;
+  border-top-right-radius: var(--m3-connected-pill-radius);
+  border-bottom-right-radius: var(--m3-connected-pill-radius);
 }
 
 .m3-connected-group > .m3-connected-item:only-child {
-  border-radius: 9999px;
+  border-radius: var(--m3-connected-pill-radius);
 }
 
 .m3-connected-item:hover {
-  border-radius: 16px;
-  transform: translate3d(0, -1px, 0);
+  border-radius: var(--m3-connected-hover-radius);
+  transform: translate3d(0, -1px, 0) scale(1.015);
 }
 
 .m3-connected-item[data-selected="true"],
 .m3-connected-item[aria-pressed="true"],
 .m3-connected-item[aria-selected="true"] {
-  border-radius: 9999px;
+  border-radius: var(--m3-connected-pill-radius);
 }
 
 .m3-connected-item:active {
-  border-radius: 9999px;
-  transform: translate3d(0, 0, 0) scale(0.97);
+  border-radius: var(--m3-connected-press-radius);
+  transform: translate3d(0, 0, 0) scale(0.96);
+  transition-duration: var(--md-sys-motion-duration-press);
+  transition-timing-function: var(--md-sys-motion-easing-effects);
 }
 
 .m3-connected-item:focus-visible {
@@ -599,16 +642,16 @@ html.dark [data-m3-seed="terracotta"] {
   border: 1px solid var(--md-sys-color-outline-variant);
   transform: translate3d(0, 0, 0);
   transition:
-    border-radius var(--md-sys-motion-duration-spatial) var(--md-sys-motion-easing-expressive-spatial),
-    transform var(--md-sys-motion-duration-spatial) var(--md-sys-motion-easing-expressive-spatial),
+    border-radius var(--md-sys-motion-duration-spatial) var(--md-sys-motion-easing-radius),
+    transform var(--md-sys-motion-duration-spatial) var(--md-sys-motion-easing-spring-snappy),
     background-color var(--md-sys-motion-duration-effects) var(--md-sys-motion-easing-effects),
     border-color var(--md-sys-motion-duration-effects) var(--md-sys-motion-easing-effects),
-    box-shadow var(--md-sys-motion-duration-spatial) var(--md-sys-motion-easing-expressive-spatial);
+    box-shadow var(--md-sys-motion-duration-spatial) var(--md-sys-motion-easing-radius);
 }
 
 .m3-bento-card:hover,
 .m3-bento-card:focus-within {
-  border-radius: 44px;
+  border-radius: 40px;
   border-color: var(--md-sys-color-primary);
   transform: translate3d(0, -2px, 0);
   box-shadow: 0 18px 36px -20px color-mix(in srgb, var(--md-sys-color-primary) 24%, transparent);
@@ -682,12 +725,12 @@ button.m3-bento-card:active,
 .m3-connected-vertical > button,
 .m3-connected-vertical > a,
 .m3-connected-vertical > [role="tab"] {
-  border-radius: 8px;
+  border-radius: var(--m3-connected-rest-radius);
   transition:
-    border-radius var(--md-sys-motion-duration-spatial) var(--md-sys-motion-easing-expressive-spatial),
+    border-radius var(--md-sys-motion-duration-radius) var(--md-sys-motion-easing-radius),
     background-color var(--md-sys-motion-duration-effects) var(--md-sys-motion-easing-effects),
     color var(--md-sys-motion-duration-effects) var(--md-sys-motion-easing-effects),
-    transform var(--md-sys-motion-duration-spatial) var(--md-sys-motion-easing-expressive-spatial);
+    transform var(--md-sys-motion-duration-btn) var(--md-sys-motion-easing-spring-snappy);
 }
 
 .m3-connected-vertical > :first-child {
@@ -713,6 +756,7 @@ button.m3-bento-card:active,
 .m3-connected-vertical > button:hover,
 .m3-connected-vertical > a:hover,
 .m3-connected-vertical > [role="tab"]:hover {
+  border-radius: var(--m3-connected-hover-radius);
   transform: translate3d(2px, 0, 0);
 }
 
@@ -721,14 +765,16 @@ button.m3-bento-card:active,
 .m3-connected-vertical > button:active,
 .m3-connected-vertical > a:active,
 .m3-connected-vertical > [role="tab"]:active {
-  border-radius: 9999px;
-  transform: translate3d(0, 0, 0) scale(0.985);
+  border-radius: var(--m3-connected-press-radius);
+  transform: translate3d(0, 0, 0) scale(0.975);
+  transition-duration: var(--md-sys-motion-duration-press);
+  transition-timing-function: var(--md-sys-motion-easing-effects);
 }
 
 .m3-connected-vertical > [data-selected="true"],
 .m3-connected-vertical > [aria-selected="true"],
 .m3-connected-vertical > [aria-pressed="true"] {
-  border-radius: 9999px;
+  border-radius: var(--m3-connected-pill-radius);
   background-color: var(--md-sys-color-primary-container);
   color: var(--md-sys-color-on-primary-container);
 }
@@ -748,8 +794,8 @@ button.m3-bento-card:active,
   transform: translate3d(0, 0, 0) scale(1);
   transform-origin: center bottom;
   transition:
-    font-variation-settings var(--md-sys-motion-duration-spatial) var(--md-sys-motion-easing-expressive-spatial),
-    transform var(--md-sys-motion-duration-spatial) var(--md-sys-motion-easing-expressive-spatial),
+    font-variation-settings 200ms var(--md-sys-motion-easing-radius),
+    transform 200ms var(--md-sys-motion-easing-spring-snappy),
     color var(--md-sys-motion-duration-effects) var(--md-sys-motion-easing-effects);
   will-change: transform, font-variation-settings;
 }
@@ -786,6 +832,105 @@ button.m3-bento-card:active,
   display: block;
   width: 100%;
   height: 20px;
+}
+
+/* ==========================================================================
+   M3 Expressive Living Background Canvas (Light & Dark, Seed-Reactive)
+   ========================================================================== */
+@keyframes m3BgDrift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-1.5%, 1.2%, 0) scale(1.03);
+  }
+}
+
+.m3-page-bg {
+  background-color: var(--md-sys-color-surface);
+  background-image:
+    radial-gradient(
+      circle,
+      color-mix(in srgb, var(--md-sys-color-outline) 24%, transparent) 1.05px,
+      transparent 1.05px
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--md-sys-color-surface-container-low) 65%, transparent) 0%,
+      transparent 42%,
+      color-mix(in srgb, var(--md-sys-color-surface-container) 55%, transparent) 100%
+    );
+  background-size: 24px 24px, 100% 100%;
+  background-position: 0 0, 0 0;
+}
+
+.m3-page-bg::before {
+  content: "";
+  position: absolute;
+  inset: -8%;
+  pointer-events: none;
+  background-image:
+    radial-gradient(
+      ellipse 56% 48% at 12% 14%,
+      color-mix(in srgb, var(--md-sys-color-primary-container) 78%, transparent) 0%,
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 50% 46% at 88% 22%,
+      color-mix(in srgb, var(--md-sys-color-tertiary-container) 66%, transparent) 0%,
+      transparent 68%
+    ),
+    radial-gradient(
+      ellipse 58% 50% at 24% 82%,
+      color-mix(in srgb, var(--md-sys-color-secondary-container) 70%, transparent) 0%,
+      transparent 72%
+    ),
+    radial-gradient(
+      ellipse 46% 42% at 86% 86%,
+      color-mix(in srgb, var(--md-sys-color-primary) 16%, transparent) 0%,
+      transparent 68%
+    );
+  animation: m3BgDrift 24s ease-in-out infinite;
+  will-change: transform;
+}
+
+html.dark .m3-page-bg {
+  background-image:
+    radial-gradient(
+      circle,
+      color-mix(in srgb, var(--md-sys-color-outline-variant) 55%, transparent) 1.05px,
+      transparent 1.05px
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--md-sys-color-surface-container-low) 55%, transparent) 0%,
+      transparent 48%,
+      color-mix(in srgb, var(--md-sys-color-surface-container-lowest) 70%, transparent) 100%
+    );
+}
+
+html.dark .m3-page-bg::before {
+  background-image:
+    radial-gradient(
+      ellipse 56% 48% at 12% 14%,
+      color-mix(in srgb, var(--md-sys-color-primary-container) 48%, transparent) 0%,
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 50% 46% at 88% 22%,
+      color-mix(in srgb, var(--md-sys-color-tertiary-container) 40%, transparent) 0%,
+      transparent 68%
+    ),
+    radial-gradient(
+      ellipse 58% 50% at 24% 82%,
+      color-mix(in srgb, var(--md-sys-color-secondary-container) 42%, transparent) 0%,
+      transparent 72%
+    ),
+    radial-gradient(
+      ellipse 46% 42% at 86% 86%,
+      color-mix(in srgb, var(--md-sys-color-primary) 18%, transparent) 0%,
+      transparent 68%
+    );
 }
 
 /* ==========================================================================
@@ -868,7 +1013,8 @@ button.m3-bento-card:active,
   .m3-organic-pulse,
   .m3-drift-reverse,
   .m3-wavy-divider-animate .m3-wavy-divider-svg,
-  .m3-marquee-track {
+  .m3-marquee-track,
+  .m3-page-bg::before {
     animation: none !important;
   }
 
@@ -890,6 +1036,8 @@ button.m3-bento-card:active,
   .m3-kinetic-char:hover,
   .m3-morph-squircle:hover,
   .m3-morph-squircle:active,
+  .m3-btn-spring:hover,
+  .m3-btn-spring:active,
   .m3-connected-item:hover,
   .m3-connected-item:active,
   .m3-connected-vertical > *:hover,
@@ -906,6 +1054,7 @@ button.m3-bento-card:active,
 
   .m3-kinetic-char,
   .m3-morph-squircle,
+  .m3-btn-spring,
   .m3-connected-item,
   .m3-connected-vertical > *,
   .m3-phone-frame,

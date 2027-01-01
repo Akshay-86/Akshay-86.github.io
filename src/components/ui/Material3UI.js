@@ -5,10 +5,12 @@ import Link from "next/link";
 import { usePortfolioProjects } from "@/hooks/usePortfolioProjects";
 import {
   M3_DEFAULT_SEED,
+  M3_ORGANIC_SHAPES,
   M3_SEED_LIST,
   applyM3Seed,
   clearM3Seed,
 } from "@/lib/m3Theme";
+import { usePointerTracker } from "@/hooks/usePointerTracker";
 import ScreenshotModal from "./ScreenshotModal";
 import ProjectDetailModal from "./ProjectDetailModal";
 import { IconClose, IconMoon, IconSun } from "./Icons";
@@ -37,6 +39,69 @@ const THEME_OPTIONS = [
   { value: "glass", label: "Glass" },
   { value: "cyber", label: "Cyber" },
   { value: "terminal", label: "Terminal" },
+];
+
+const BG_SHAPES = [
+  {
+    id: "bg-clover-tl",
+    shape: "clover",
+    depth: "-24px",
+    motionClass: "m3-organic-pulse",
+    positionClass: "-top-24 -left-24 sm:-top-32 sm:-left-28",
+    sizeClass: "w-[300px] h-[300px] sm:w-[460px] sm:h-[460px]",
+    fillClass: "fill-[var(--md-sys-color-primary-container)]",
+    opacityClass: "opacity-[0.28] dark:opacity-[0.18]",
+  },
+  {
+    id: "bg-softburst-tr",
+    shape: "softburst",
+    depth: "30px",
+    motionClass: "m3-ambient-spin",
+    positionClass: "top-[8%] -right-32 sm:-right-36",
+    sizeClass: "w-[340px] h-[340px] sm:w-[540px] sm:h-[540px]",
+    fillClass: "fill-[var(--md-sys-color-tertiary-container)]",
+    opacityClass: "opacity-[0.26] dark:opacity-[0.16]",
+  },
+  {
+    id: "bg-arch-ml",
+    shape: "arch",
+    depth: "18px",
+    motionClass: "m3-drift-reverse",
+    positionClass: "top-[42%] -left-24 sm:-left-20",
+    sizeClass: "w-[260px] h-[260px] sm:w-[380px] sm:h-[380px]",
+    fillClass: "fill-[var(--md-sys-color-secondary-container)]",
+    opacityClass: "opacity-[0.22] dark:opacity-[0.14]",
+  },
+  {
+    id: "bg-gem-mr",
+    shape: "gem",
+    depth: "16px",
+    motionClass: "m3-drift-reverse",
+    positionClass: "hidden md:block top-[56%] right-[6%]",
+    sizeClass: "w-[220px] h-[220px] lg:w-[260px] lg:h-[260px]",
+    fillClass: "fill-[var(--md-sys-color-secondary-container)]",
+    opacityClass: "opacity-[0.20] dark:opacity-[0.13]",
+  },
+  {
+    id: "bg-flower-bl",
+    shape: "flower",
+    depth: "-20px",
+    motionClass: "m3-organic-pulse",
+    positionClass: "-bottom-20 -left-20 sm:-bottom-24 sm:-left-16",
+    sizeClass: "w-[280px] h-[280px] sm:w-[400px] sm:h-[400px]",
+    fillClass: "fill-[var(--md-sys-color-tertiary-container)]",
+    opacityClass: "opacity-[0.24] dark:opacity-[0.15]",
+  },
+  {
+    id: "bg-cookie12-br",
+    shape: "cookie12",
+    depth: "-28px",
+    motionClass: "m3-ambient-spin",
+    positionClass: "-bottom-28 -right-28 sm:-bottom-32 sm:-right-24",
+    sizeClass: "w-[320px] h-[320px] sm:w-[500px] sm:h-[500px]",
+    fillClass: "fill-[var(--md-sys-color-primary-container)]",
+    opacityClass: "opacity-[0.30] dark:opacity-[0.19]",
+  },
 ];
 
 function IconMenu({ className = "w-4 h-4" }) {
@@ -69,7 +134,9 @@ export default function Material3UI({ publicProjects, privateProjects, controls 
   const [selectedScreenshot, setSelectedScreenshot] = useState(null);
   const [selectedProject, setSelectedProject] = useState(null);
 
+  const rootRef = useRef(null);
   const paletteRef = useRef(null);
+  usePointerTracker(rootRef);
 
   const projectsState = usePortfolioProjects(publicProjects, privateProjects, {
     initialSortBy: "stars",
@@ -151,12 +218,38 @@ export default function Material3UI({ publicProjects, privateProjects, controls 
 
   return (
     <div
+      ref={rootRef}
       style={{
         fontFamily:
           "var(--md-sys-typescale-plain, var(--font-roboto-flex), var(--font-plus-jakarta), sans-serif)",
       }}
-      className="min-h-screen w-full max-w-full overflow-x-clip bg-[var(--md-sys-color-surface)] text-[var(--md-sys-color-on-surface)] transition-colors duration-300 pb-16 selection:bg-[var(--md-sys-color-primary)] selection:text-[var(--md-sys-color-on-primary)]"
+      className="relative min-h-screen w-full max-w-full overflow-x-clip bg-[var(--md-sys-color-surface)] text-[var(--md-sys-color-on-surface)] transition-colors duration-200 pb-16 selection:bg-[var(--md-sys-color-primary)] selection:text-[var(--md-sys-color-on-primary)]"
     >
+      {/* Living M3 Expressive Background Canvas (scroll-persistent + pointer parallax) */}
+      <div
+        aria-hidden="true"
+        className="m3-page-bg fixed inset-0 z-0 pointer-events-none overflow-hidden"
+      >
+        {BG_SHAPES.map((item) => {
+          const shapeDef = M3_ORGANIC_SHAPES[item.shape] || M3_ORGANIC_SHAPES.clover;
+          return (
+            <div
+              key={item.id}
+              style={{ "--m3-depth": item.depth }}
+              className={`m3-parallax-shape absolute ${item.positionClass} ${item.sizeClass} ${item.opacityClass}`}
+            >
+              <svg
+                viewBox={shapeDef.viewBox}
+                aria-hidden="true"
+                className={`w-full h-full ${item.fillClass} ${item.motionClass}`}
+              >
+                <path d={shapeDef.path} />
+              </svg>
+            </div>
+          );
+        })}
+      </div>
+
       {/* Floating Pill Top App Bar */}
       <header className="sticky top-2.5 z-50 w-full max-w-6xl mx-auto px-2 sm:px-6">
         <div ref={paletteRef} className="relative">
@@ -168,7 +261,7 @@ export default function Material3UI({ publicProjects, privateProjects, controls 
             <button
               type="button"
               onClick={() => scrollTo("hero")}
-              className="min-h-[44px] inline-flex items-center gap-2 rounded-full pl-1 pr-2.5 hover:bg-[var(--md-sys-color-surface-container-high)] transition-colors cursor-pointer shrink-0 focus-visible:outline-solid focus-visible:outline-[3px] focus-visible:outline-[var(--md-sys-color-primary)] focus-visible:outline-offset-2"
+              className="m3-morph-squircle m3-state-layer min-h-[44px] inline-flex items-center gap-2 pl-1 pr-2.5 hover:bg-[var(--md-sys-color-surface-container-high)] cursor-pointer shrink-0 focus-visible:outline-solid focus-visible:outline-[3px] focus-visible:outline-[var(--md-sys-color-primary)] focus-visible:outline-offset-2"
             >
               <OrganicShapeBadge
                 shape="cookie9"
@@ -194,7 +287,8 @@ export default function Material3UI({ publicProjects, privateProjects, controls 
                     type="button"
                     onClick={() => scrollTo(sec.id)}
                     aria-current={isActive ? "page" : undefined}
-                    className={`min-h-[44px] px-3.5 rounded-full text-xs font-semibold transition-all cursor-pointer whitespace-nowrap focus-visible:outline-solid focus-visible:outline-[3px] focus-visible:outline-[var(--md-sys-color-primary)] focus-visible:outline-offset-2 ${
+                    data-selected={isActive ? "true" : undefined}
+                    className={`m3-morph-squircle m3-state-layer min-h-[44px] px-3.5 text-xs font-semibold cursor-pointer whitespace-nowrap focus-visible:outline-solid focus-visible:outline-[3px] focus-visible:outline-[var(--md-sys-color-primary)] focus-visible:outline-offset-2 ${
                       isActive
                         ? "bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]"
                         : "text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--md-sys-color-surface-container-high)] hover:text-[var(--md-sys-color-on-surface)]"
@@ -207,7 +301,7 @@ export default function Material3UI({ publicProjects, privateProjects, controls 
 
               <Link
                 href="/about"
-                className="min-h-[44px] px-3.5 rounded-full text-xs font-semibold inline-flex items-center text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--md-sys-color-surface-container-high)] hover:text-[var(--md-sys-color-on-surface)] transition-colors whitespace-nowrap focus-visible:outline-solid focus-visible:outline-[3px] focus-visible:outline-[var(--md-sys-color-primary)] focus-visible:outline-offset-2"
+                className="m3-morph-squircle m3-state-layer min-h-[44px] px-3.5 text-xs font-semibold inline-flex items-center text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--md-sys-color-surface-container-high)] hover:text-[var(--md-sys-color-on-surface)] whitespace-nowrap focus-visible:outline-solid focus-visible:outline-[3px] focus-visible:outline-[var(--md-sys-color-primary)] focus-visible:outline-offset-2"
               >
                 About
               </Link>
@@ -224,7 +318,8 @@ export default function Material3UI({ publicProjects, privateProjects, controls 
                 aria-label="Open color palette and appearance settings"
                 aria-haspopup="dialog"
                 aria-expanded={paletteOpen}
-                className={`min-h-[44px] min-w-[44px] px-2.5 sm:px-3.5 rounded-full text-xs font-semibold inline-flex items-center justify-center gap-1.5 border transition-all cursor-pointer focus-visible:outline-solid focus-visible:outline-[3px] focus-visible:outline-[var(--md-sys-color-primary)] focus-visible:outline-offset-2 ${
+                data-selected={paletteOpen ? "true" : undefined}
+                className={`m3-morph-squircle m3-state-layer min-h-[44px] min-w-[44px] px-2.5 sm:px-3.5 text-xs font-semibold inline-flex items-center justify-center gap-1.5 border cursor-pointer focus-visible:outline-solid focus-visible:outline-[3px] focus-visible:outline-[var(--md-sys-color-primary)] focus-visible:outline-offset-2 ${
                   paletteOpen
                     ? "bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)] border-transparent"
                     : "bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface)] border-[var(--md-sys-color-outline-variant)] hover:bg-[var(--md-sys-color-surface-container-highest)]"
@@ -311,7 +406,7 @@ export default function Material3UI({ publicProjects, privateProjects, controls 
                       type="button"
                       onClick={() => setSeed(preset.id)}
                       aria-pressed={selected}
-                      className={`min-h-[44px] px-3 py-2 rounded-[18px] flex items-center gap-2.5 text-xs font-semibold transition-all cursor-pointer focus-visible:outline-solid focus-visible:outline-[3px] focus-visible:outline-[var(--md-sys-color-primary)] ${
+                      className={`m3-morph-squircle m3-state-layer min-h-[44px] px-3 py-2 flex items-center gap-2.5 text-xs font-semibold cursor-pointer focus-visible:outline-solid focus-visible:outline-[3px] focus-visible:outline-[var(--md-sys-color-primary)] ${
                         selected
                           ? "bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)]"
                           : "bg-[var(--md-sys-color-surface-container)] text-[var(--md-sys-color-on-surface)] border border-[var(--md-sys-color-outline-variant)] hover:bg-[var(--md-sys-color-surface-container-highest)]"
@@ -348,14 +443,14 @@ export default function Material3UI({ publicProjects, privateProjects, controls 
                   aria-checked={isDark}
                   aria-label="Toggle dark mode"
                   onClick={toggleThemeMode}
-                  className={`relative min-h-[44px] w-[72px] px-1.5 rounded-full inline-flex items-center transition-colors cursor-pointer focus-visible:outline-solid focus-visible:outline-[3px] focus-visible:outline-[var(--md-sys-color-primary)] focus-visible:outline-offset-2 ${
+                  className={`relative min-h-[44px] w-[72px] px-1.5 rounded-full inline-flex items-center transition-colors duration-150 cursor-pointer focus-visible:outline-solid focus-visible:outline-[3px] focus-visible:outline-[var(--md-sys-color-primary)] focus-visible:outline-offset-2 ${
                     isDark
                       ? "bg-[var(--md-sys-color-primary)]"
                       : "bg-[var(--md-sys-color-surface-container-highest)] border border-[var(--md-sys-color-outline)]"
                   }`}
                 >
                   <span
-                    className={`w-8 h-8 rounded-full inline-flex items-center justify-center shadow-sm transition-transform duration-[420ms] ease-[cubic-bezier(0.38,1.21,0.22,1)] ${
+                    className={`w-8 h-8 rounded-full inline-flex items-center justify-center shadow-sm transition-transform duration-[200ms] ease-[var(--md-sys-motion-easing-spring-snappy,cubic-bezier(0.34,1.56,0.64,1))] ${
                       isDark
                         ? "translate-x-[28px] bg-[var(--md-sys-color-on-primary)] text-[var(--md-sys-color-primary)]"
                         : "translate-x-0 bg-[var(--md-sys-color-outline)] text-white"
@@ -406,7 +501,7 @@ export default function Material3UI({ publicProjects, privateProjects, controls 
         </div>
       </header>
 
-      <main className="min-w-0">
+      <main className="relative z-10 min-w-0">
         <M3HeroStage
           allProjects={allProjects}
           apkCount={apkCount}

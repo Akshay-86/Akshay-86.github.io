@@ -114,10 +114,48 @@ export default function CyberUI({ publicProjects, privateProjects, controls }) {
   return (
     <div
       ref={containerRef}
-      className="min-h-screen font-mono text-cyan-900 dark:text-cyan-400 bg-white dark:bg-[#050510] transition-colors duration-500 pb-24 relative selection:bg-cyan-500 selection:text-white max-w-full w-full overflow-x-clip"
+      className="min-h-screen font-mono text-cyan-900 dark:text-cyan-400 bg-cyan-50/70 dark:bg-[#050510] transition-colors duration-500 pb-24 relative selection:bg-cyan-500 selection:text-white max-w-full w-full overflow-x-clip"
     >
-      {/* HUD Grid Background Lines & Interactive Cursor Grid Glow */}
-      <div className="fixed inset-0 pointer-events-none opacity-20 dark:opacity-10 z-0 bg-[linear-gradient(to_right,#00f0ff_1px,transparent_1px),linear-gradient(to_bottom,#00f0ff_1px,transparent_1px)] bg-[size:4rem_4rem] transition-opacity duration-1000" />
+      {/* Fixed Cyber Blueprint Backdrop, Scanlines, Horizon & HUD Framing */}
+      <div
+        aria-hidden="true"
+        className="fixed inset-0 z-0 pointer-events-none overflow-hidden cyber-page-bg"
+      >
+        {/* Crisp architectural cyan blueprint grid */}
+        <div className="absolute inset-0 opacity-20 dark:opacity-[0.14] bg-[linear-gradient(to_right,#0e7490_1px,transparent_1px),linear-gradient(to_bottom,#0e7490_1px,transparent_1px)] dark:bg-[linear-gradient(to_right,#00f0ff_1px,transparent_1px),linear-gradient(to_bottom,#00f0ff_1px,transparent_1px)] bg-[size:4rem_4rem]" />
+
+        {/* Subtle glowing horizon line & atmospheric wash */}
+        <div className="absolute inset-x-0 top-[62%] h-40 -translate-y-1/2 bg-gradient-to-b from-transparent via-cyan-500/[0.11] dark:via-[#00f0ff]/[0.09] to-transparent" />
+        <div className="absolute inset-x-0 top-[62%] h-px bg-gradient-to-r from-transparent via-cyan-700/40 dark:via-[#00f0ff]/45 to-transparent" />
+
+        {/* Subtle center vertical axis reticle */}
+        <div className="hidden lg:block absolute inset-y-0 left-1/2 -translate-x-1/2 w-px bg-gradient-to-b from-transparent via-cyan-700/12 dark:via-[#00f0ff]/10 to-transparent" />
+
+        {/* Soft corner vignette glow for workstation depth */}
+        <div className="absolute -top-24 -left-24 w-[36rem] h-[36rem] rounded-full bg-cyan-400/18 dark:bg-cyan-500/[0.08] blur-[120px]" />
+        <div className="absolute -bottom-24 -right-24 w-[34rem] h-[34rem] rounded-full bg-sky-400/16 dark:bg-blue-600/[0.10] blur-[120px]" />
+
+        {/* CRT scanline texture layer */}
+        <div className="absolute inset-0 cyber-scanlines" />
+
+        {/* Subtle corner HUD crosshair brackets & coordinate markers */}
+        <div className="hidden sm:flex items-start gap-2 absolute top-16 left-4 text-[9px] tracking-[0.22em] uppercase text-cyan-800/50 dark:text-[#00f0ff]/45 select-none">
+          <span className="block w-5 h-5 border-t border-l border-cyan-700/45 dark:border-[#00f0ff]/45" />
+          <span className="pt-0.5 tabular-nums">SEC_01 // GRID_64</span>
+        </div>
+        <div className="hidden sm:flex items-start gap-2 absolute top-16 right-4 text-[9px] tracking-[0.22em] uppercase text-cyan-800/50 dark:text-[#00f0ff]/45 select-none">
+          <span className="pt-0.5 tabular-nums">LINK_UP // SYS_OK</span>
+          <span className="block w-5 h-5 border-t border-r border-cyan-700/45 dark:border-[#00f0ff]/45" />
+        </div>
+        <div className="hidden sm:flex items-end gap-2 absolute bottom-4 left-4 text-[9px] tracking-[0.22em] uppercase text-cyan-800/50 dark:text-[#00f0ff]/45 select-none">
+          <span className="block w-5 h-5 border-b border-l border-cyan-700/45 dark:border-[#00f0ff]/45" />
+          <span className="pb-0.5 tabular-nums">HORIZON_62%</span>
+        </div>
+        <div className="hidden sm:flex items-end gap-2 absolute bottom-4 right-4 text-[9px] tracking-[0.22em] uppercase text-cyan-800/50 dark:text-[#00f0ff]/45 select-none">
+          <span className="pb-0.5 tabular-nums">HUD // {PERSONAL_INFO.handle}</span>
+          <span className="block w-5 h-5 border-b border-r border-cyan-700/45 dark:border-[#00f0ff]/45" />
+        </div>
+      </div>
       <div aria-hidden="true" className="cyber-grid-glow absolute inset-0 z-0 pointer-events-none" />
 
       {/* Sticky Top HUD Status Bar */}

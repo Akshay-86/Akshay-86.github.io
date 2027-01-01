@@ -148,9 +148,9 @@ export default function M3BentoOverview() {
                     type="button"
                     aria-pressed={isSelected}
                     onClick={() => handleSelectPillar(pillar.id)}
-                    className={`m3-state-layer w-full min-h-[44px] text-left p-4 rounded-[22px] border transition-all duration-[420ms] ease-[cubic-bezier(0.38,1.21,0.22,1)] flex items-start gap-3.5 cursor-pointer focus-visible:outline-solid focus-visible:outline-[3px] focus-visible:outline-[var(--md-sys-color-primary)] ${
+                    className={`m3-morph-squircle m3-state-layer w-full min-h-[44px] text-left p-4 border flex items-start gap-3.5 cursor-pointer focus-visible:outline-solid focus-visible:outline-[3px] focus-visible:outline-[var(--md-sys-color-primary)] ${
                       isSelected
-                        ? "bg-[var(--md-sys-color-surface-container-lowest)] text-[var(--md-sys-color-on-surface)] border-transparent shadow-sm scale-[1.005]"
+                        ? "bg-[var(--md-sys-color-surface-container-lowest)] text-[var(--md-sys-color-on-surface)] border-transparent shadow-sm"
                         : "bg-[var(--md-sys-color-surface-container-low)]/55 text-[var(--md-sys-color-on-primary-container)] border-current/15 hover:bg-[var(--md-sys-color-surface-container-lowest)]/75 hover:text-[var(--md-sys-color-on-surface)]"
                     }`}
                   >

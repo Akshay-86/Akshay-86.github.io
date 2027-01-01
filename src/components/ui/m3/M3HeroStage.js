@@ -243,7 +243,7 @@ export default function M3HeroStage({
               >
                 <OrganicClippedEmblem
                   shape={currentShape.id}
-                  className="w-24 h-24 sm:w-28 sm:h-28 opacity-55 transition-all duration-300"
+                  className="w-24 h-24 sm:w-28 sm:h-28 opacity-55 transition-transform duration-200"
                   bgClass="bg-[var(--md-sys-color-tertiary-container)]"
                 >
                   <span className="m3-display-medium text-[var(--md-sys-color-on-tertiary-container)]">

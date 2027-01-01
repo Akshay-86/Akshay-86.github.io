@@ -116,11 +116,28 @@ export default function GlassUI({ publicProjects, privateProjects, controls }) {
       ref={canvasRef}
       className="min-h-screen relative font-sans text-slate-800 dark:text-slate-200 bg-slate-100 dark:bg-[#030712] transition-colors duration-700 pb-28 max-w-full w-full overflow-x-clip"
     >
-      {/* Ambient Spatial Depth Layers & Pointer Cursor Aura */}
-      <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden">
-        <div className="absolute -top-[18%] left-[8%] w-[58%] h-[42%] rounded-full bg-blue-400/25 dark:bg-blue-600/15 blur-[130px]" />
-        <div className="absolute top-[34%] right-[4%] w-[46%] h-[42%] rounded-full bg-indigo-400/20 dark:bg-indigo-600/15 blur-[140px]" />
-        <div className="absolute bottom-[5%] left-[22%] w-[44%] h-[32%] rounded-full bg-sky-300/20 dark:bg-cyan-600/10 blur-[120px]" />
+      {/* Atmospheric Layered Light Strata, Frosted Geometry & Pointer Aura */}
+      <div
+        aria-hidden="true"
+        className="fixed inset-0 z-0 pointer-events-none overflow-hidden glass-page-bg"
+      >
+        {/* Layered calm light strata (sapphire, indigo, teal/cyan, muted slate) */}
+        <div className="absolute -top-[18%] -left-[12%] w-[125%] h-[42%] -rotate-6 bg-gradient-to-r from-blue-500/22 via-indigo-400/20 to-slate-400/15 dark:from-blue-600/24 dark:via-indigo-600/20 dark:to-slate-700/18 blur-[72px]" />
+        <div className="absolute top-[28%] -right-[14%] w-[95%] h-[34%] rotate-3 bg-gradient-to-l from-indigo-500/20 via-sky-400/18 to-transparent dark:from-indigo-500/22 dark:via-blue-700/18 dark:to-transparent blur-[84px]" />
+        <div className="absolute -bottom-[10%] -left-[10%] w-[120%] h-[38%] -rotate-2 bg-gradient-to-r from-teal-400/22 via-cyan-400/18 to-blue-500/18 dark:from-teal-600/20 dark:via-cyan-700/18 dark:to-indigo-700/22 blur-[78px]" />
+
+        {/* Subtle crisp horizon specular band for glass refraction */}
+        <div className="absolute inset-x-[-10%] top-[44%] h-px -rotate-3 bg-gradient-to-r from-transparent via-white/75 dark:via-cyan-300/25 to-transparent" />
+        <div className="absolute inset-x-[-10%] top-[72%] h-px rotate-2 bg-gradient-to-r from-transparent via-sky-400/35 dark:via-indigo-300/20 to-transparent" />
+
+        {/* Large geometric frosted ring accents */}
+        <div className="absolute -top-28 -right-24 w-[28rem] sm:w-[36rem] aspect-square rounded-full border border-white/65 dark:border-white/[0.11] bg-gradient-to-br from-blue-300/18 via-transparent to-indigo-400/12 dark:from-blue-500/[0.09] dark:via-transparent dark:to-indigo-500/[0.06]" />
+        <div className="hidden sm:block absolute -top-12 -right-8 w-[19rem] sm:w-[25rem] aspect-square rounded-full border border-blue-500/15 dark:border-cyan-300/[0.09]" />
+
+        <div className="absolute top-[38%] -left-32 w-[22rem] sm:w-[30rem] aspect-square rounded-full border border-white/60 dark:border-white/[0.09] bg-gradient-to-tr from-teal-300/16 via-transparent to-sky-300/12 dark:from-teal-500/[0.08] dark:via-transparent dark:to-sky-500/[0.05]" />
+        <div className="hidden md:block absolute top-[43%] -left-16 w-[14rem] sm:w-[20rem] aspect-square rounded-full border border-teal-500/15 dark:border-sky-300/[0.08]" />
+
+        <div className="absolute -bottom-36 right-[14%] w-[20rem] sm:w-[28rem] aspect-square rounded-full border border-white/55 dark:border-white/[0.08] bg-gradient-to-t from-indigo-300/16 via-cyan-300/10 to-transparent dark:from-indigo-500/[0.08] dark:via-cyan-500/[0.04] dark:to-transparent" />
       </div>
       <div aria-hidden="true" className="glass-cursor-aura absolute inset-0 z-0 pointer-events-none" />
 

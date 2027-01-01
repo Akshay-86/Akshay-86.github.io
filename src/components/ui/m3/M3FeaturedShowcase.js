@@ -143,7 +143,7 @@ export default function M3FeaturedShowcase({
                 role="tab"
                 aria-selected={isSelected}
                 onClick={() => setSelectedSlug(slug)}
-                className={`m3-state-layer w-full min-h-[68px] px-4 py-3 text-left flex items-center justify-between gap-3 border transition-colors cursor-pointer ${
+                className={`m3-connected-item m3-state-layer w-full min-h-[68px] px-4 py-3 text-left flex items-center justify-between gap-3 border cursor-pointer ${
                   isSelected
                     ? "bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)] border-transparent shadow-sm"
                     : "bg-[var(--md-sys-color-surface-container)] text-[var(--md-sys-color-on-surface)] border-[var(--md-sys-color-outline-variant)] hover:bg-[var(--md-sys-color-surface-container-high)]"

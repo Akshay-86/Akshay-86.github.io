@@ -214,7 +214,91 @@ export default function MinimalUI({ publicProjects, privateProjects, controls })
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#050505] text-slate-900 dark:text-neutral-100 font-sans selection:bg-slate-900 selection:text-white dark:selection:bg-white dark:selection:text-neutral-950 transition-colors duration-300 overflow-x-clip max-w-full w-full">
+    <div className="relative min-h-screen bg-slate-50 dark:bg-[#050505] text-slate-900 dark:text-neutral-100 font-sans selection:bg-slate-900 selection:text-white dark:selection:bg-white dark:selection:text-neutral-950 transition-colors duration-300 overflow-x-clip max-w-full w-full">
+      {/* Swiss Editorial Print Sheet Fixed Backdrop */}
+      <div
+        aria-hidden="true"
+        className="fixed inset-0 z-0 pointer-events-none overflow-hidden minimal-page-bg"
+      >
+        {/* Whisper-subtle vertical editorial column guide hairlines */}
+        <div className="max-w-6xl mx-auto h-full px-4 sm:px-6 lg:px-8 grid grid-cols-4 lg:grid-cols-12 gap-4 lg:gap-8">
+          <div className="border-x border-slate-900/[0.045] dark:border-white/[0.045] h-full" />
+          <div className="border-r border-slate-900/[0.03] dark:border-white/[0.03] h-full" />
+          <div className="border-r border-slate-900/[0.03] dark:border-white/[0.03] h-full" />
+          <div className="border-r border-slate-900/[0.045] dark:border-white/[0.045] h-full" />
+          <div className="hidden lg:block border-r border-slate-900/[0.03] dark:border-white/[0.03] h-full" />
+          <div className="hidden lg:block border-r border-slate-900/[0.03] dark:border-white/[0.03] h-full" />
+          <div className="hidden lg:block border-r border-slate-900/[0.03] dark:border-white/[0.03] h-full" />
+          <div className="hidden lg:block border-r border-slate-900/[0.03] dark:border-white/[0.03] h-full" />
+          <div className="hidden lg:block border-r border-slate-900/[0.03] dark:border-white/[0.03] h-full" />
+          <div className="hidden lg:block border-r border-slate-900/[0.03] dark:border-white/[0.03] h-full" />
+          <div className="hidden lg:block border-r border-slate-900/[0.03] dark:border-white/[0.03] h-full" />
+          <div className="hidden lg:block border-r border-slate-900/[0.045] dark:border-white/[0.045] h-full" />
+        </div>
+
+        {/* Outer editorial sheet margin rules */}
+        <div className="hidden xl:block absolute inset-y-0 left-[max(2rem,calc(50%-42rem))] w-px bg-slate-900/[0.06] dark:bg-white/[0.06]" />
+        <div className="hidden xl:block absolute inset-y-0 right-[max(2rem,calc(50%-42rem))] w-px bg-slate-900/[0.06] dark:bg-white/[0.06]" />
+
+        {/* Subtle horizontal baseline folio rules */}
+        <div className="absolute inset-x-0 top-14 h-px bg-slate-900/[0.055] dark:bg-white/[0.055]" />
+        <div className="absolute inset-x-0 bottom-12 h-px bg-slate-900/[0.055] dark:bg-white/[0.055]" />
+
+        {/* Faint radial tonal wash for subtle archival paper depth */}
+        <div className="absolute -top-24 -left-24 w-[42rem] h-[42rem] rounded-full bg-slate-300/25 dark:bg-white/[0.025] blur-[120px]" />
+        <div className="absolute -bottom-32 -right-24 w-[38rem] h-[38rem] rounded-full bg-stone-300/25 dark:bg-neutral-700/[0.08] blur-[120px]" />
+
+        {/* Tiny print registration marks (+) at the four sheet corners */}
+        <svg
+          width="13"
+          height="13"
+          viewBox="0 0 13 13"
+          fill="none"
+          className="hidden sm:block absolute top-14 left-6 -translate-x-1/2 -translate-y-1/2 text-slate-900/25 dark:text-white/25"
+        >
+          <path d="M6.5 0v13M0 6.5h13" stroke="currentColor" strokeWidth="1" />
+        </svg>
+        <svg
+          width="13"
+          height="13"
+          viewBox="0 0 13 13"
+          fill="none"
+          className="hidden sm:block absolute top-14 right-6 translate-x-1/2 -translate-y-1/2 text-slate-900/25 dark:text-white/25"
+        >
+          <path d="M6.5 0v13M0 6.5h13" stroke="currentColor" strokeWidth="1" />
+        </svg>
+        <svg
+          width="13"
+          height="13"
+          viewBox="0 0 13 13"
+          fill="none"
+          className="hidden sm:block absolute bottom-12 left-6 -translate-x-1/2 translate-y-1/2 text-slate-900/25 dark:text-white/25"
+        >
+          <path d="M6.5 0v13M0 6.5h13" stroke="currentColor" strokeWidth="1" />
+        </svg>
+        <svg
+          width="13"
+          height="13"
+          viewBox="0 0 13 13"
+          fill="none"
+          className="hidden sm:block absolute bottom-12 right-6 translate-x-1/2 translate-y-1/2 text-slate-900/25 dark:text-white/25"
+        >
+          <path d="M6.5 0v13M0 6.5h13" stroke="currentColor" strokeWidth="1" />
+        </svg>
+
+        {/* Subtle vertical folio index markers on wide desktop margins */}
+        <div className="hidden xl:flex flex-col items-center gap-4 absolute left-5 top-1/2 -translate-y-1/2 text-[9px] font-mono tracking-[0.28em] uppercase text-slate-900/25 dark:text-white/20 [writing-mode:vertical-rl] rotate-180 select-none">
+          <span>MONOGRAPH / VOL.01</span>
+          <span className="w-px h-10 bg-slate-900/15 dark:bg-white/15" />
+          <span>INDEX_SHEET</span>
+        </div>
+        <div className="hidden xl:flex flex-col items-center gap-4 absolute right-5 top-1/2 -translate-y-1/2 text-[9px] font-mono tracking-[0.28em] uppercase text-slate-900/25 dark:text-white/20 [writing-mode:vertical-rl] select-none">
+          <span>SWISS_GRID / 12-COL</span>
+          <span className="w-px h-10 bg-slate-900/15 dark:bg-white/15" />
+          <span>{PERSONAL_INFO.handle}</span>
+        </div>
+      </div>
+
       {/* Mobile / Tablet Topbar (< lg) */}
       <header className="lg:hidden sticky top-0 z-40 bg-slate-50/95 dark:bg-[#050505]/95 backdrop-blur-md border-b border-slate-200 dark:border-neutral-800">
         <div className="max-w-2xl mx-auto px-4 sm:px-6 h-12 flex items-center justify-between gap-2 min-w-0">
@@ -322,7 +406,7 @@ export default function MinimalUI({ publicProjects, privateProjects, controls })
       </header>
 
       {/* Editorial Publication Shell: Desktop 12-Col Split (Sticky Left Rail + Narrow Right Reader) */}
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-24 lg:py-16 lg:grid lg:grid-cols-12 lg:gap-8">
+      <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-24 lg:py-16 lg:grid lg:grid-cols-12 lg:gap-8">
         {/* Sticky Left Editorial Rail (Desktop) */}
         <aside className="hidden lg:block lg:col-span-3">
           <div className="sticky top-12 flex flex-col justify-between min-h-[calc(100vh-6rem)] border-r border-slate-200 dark:border-neutral-800 pr-6">
